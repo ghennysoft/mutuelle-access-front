@@ -11,10 +11,8 @@ import { useNavigate } from "react-router-dom";
 
 interface ClientFormData {
   unique_id: string;
-  user: string;
-  gender: string;
-  date_of_birth: string;
   emergency_contact: string;
+  emergency_relation: string;
   emergency_phone: string;
   pack_type: string;
   registration_date: string;
@@ -22,8 +20,6 @@ interface ClientFormData {
   expiration_date: string;
   is_active: string;
   agent: string;
-  beneficiary_name: string;
-  beneficiary_relation: string;
 }
 
 interface ClientFormProps {
@@ -38,14 +34,16 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
 
   const form = useForm<ClientFormData>({
     defaultValues: initialData || {
-      nom: "",
-      prenom: "",
-      email: "",
-      telephone: "",
-      adresse: "",
-      dateNaissance: "",
-      typeClient: "",
-      notes: ""
+      unique_id: "",
+      emergency_contact: "",
+      emergency_relation: "",
+      emergency_phone: "",
+      pack_type: "",
+      registration_date: "",
+      activation_date: "",
+      expiration_date: "",
+      is_active: "",
+      agent: "",
     }
   });
 
@@ -57,7 +55,7 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
       
       toast({
         title: isEdit ? "Client modifié" : "Client ajouté",
-        description: `${data.prenom} ${data.nom} a été ${isEdit ? "modifié" : "ajouté"} avec succès.`,
+        description: `${data.first_name} ${data.last_name} a été ${isEdit ? "modifié" : "ajouté"} avec succès.`,
       });
       
       navigate("/clients");
@@ -93,13 +91,13 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
-                  name="nom"
-                  rules={{ required: "Le nom est requis" }}
+                  name="first_name"
+                  rules={{ required: "Le prénom est requis" }}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Nom</FormLabel>
+                      <FormLabel>Prénom</FormLabel>
                       <FormControl>
-                        <Input placeholder="Nom de famille" {...field} />
+                        <Input placeholder="" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

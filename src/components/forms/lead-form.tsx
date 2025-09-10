@@ -4,50 +4,53 @@ import * as z from "zod"
 import { Button } from "@/components/ui/button"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 const formSchema = z.object({
   first_name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
   last_name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
+  gender: z.string().min(1, "L'occupation est requise"),
   email: z.string().optional(),
   phone: z.string().min(10, "Le téléphone doit contenir au moins 10 caractères"),
   address: z.string().min(1, "L'adresse est requise"),
   occupation: z.string().min(1, "L'occupation est requise"),
   source: z.string().min(1, "La source est requise"),
   status: z.string().min(1, "Le statut est requis"),
-  assigned_agent: z.string().optional(),
+  agent: z.string().optional(),
 })
 
-interface LeadFormProps {
+interface ProspectFormProps {
   initialData?: any
   onSubmit: (data: z.infer<typeof formSchema>) => void
   isLoading?: boolean
 }
 
-export function LeadForm({ initialData, onSubmit, isLoading }: LeadFormProps) {
+export function ProspectForm({ initialData, onSubmit, isLoading }: ProspectFormProps) {
+    console.log(initialData);
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: initialData || {
       first_name: initialData?.first_name || "",
       last_name: initialData?.last_name || "",
+      gender: initialData?.gender || "",
       email: initialData?.email || "",
       phone: initialData?.phone || "",
       address: initialData?.address || "",
       occupation: initialData?.occupation || "",
       source: initialData?.source || "",
-      status: initialData?.status || "Nouveau",
-      assigned_agent: initialData?.notes || "",
+      status: initialData?.status || "",
+      agent: initialData?.agent || "",
     },
   })
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{initialData ? "Modifier le lead" : "Nouveau lead"}</CardTitle>
+        <CardTitle>{initialData ? "Modifier le prospect" : "Nouveau prospect"}</CardTitle>
         <CardDescription>
-          {initialData ? "Modifiez les informations du lead" : "Ajoutez un nouveau prospect dans le système"}
+          {initialData ? "Modifiez les informations du prospect" : "Ajoutez un nouveau prospect dans le système"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -139,7 +142,7 @@ export function LeadForm({ initialData, onSubmit, isLoading }: LeadFormProps) {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="source"
@@ -153,12 +156,12 @@ export function LeadForm({ initialData, onSubmit, isLoading }: LeadFormProps) {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="Site web">Site web</SelectItem>
-                        <SelectItem value="Référence">Référence</SelectItem>
-                        <SelectItem value="Publicité">Publicité</SelectItem>
-                        <SelectItem value="Réseaux sociaux">Réseaux sociaux</SelectItem>
-                        <SelectItem value="Appel entrant">Appel entrant</SelectItem>
-                        <SelectItem value="Salon">Salon</SelectItem>
+                        <SelectItem value="web">Site web</SelectItem>
+                        <SelectItem value="social">Réseaux sociaux</SelectItem>
+                        <SelectItem value="pub">Publicité</SelectItem>
+                        <SelectItem value="activity">Activité</SelectItem>
+                        <SelectItem value="friend">Quelqu'un</SelectItem>
+                        <SelectItem value="other">Autre</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -174,16 +177,38 @@ export function LeadForm({ initialData, onSubmit, isLoading }: LeadFormProps) {
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Sélectionnez un statut" />
+                          <SelectValue placeholder="Sélectionnez un status" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="new">Nouveau</SelectItem>
-                        <SelectItem value="contacted">Contacté</SelectItem>
-                        <SelectItem value="qualified">Qualifié</SelectItem>
-                        <SelectItem value="converted">Converti</SelectItem>
-                        <SelectItem value="not_interested">Non intéressé</SelectItem>
-                        <SelectItem value="lost">Perdu</SelectItem>
+                        <SelectItem value="PO">Promesse officielle</SelectItem>
+                        <SelectItem value="PNO">Promesse non officielle</SelectItem>
+                        <SelectItem value="PN">Promesse non interessé</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="gender"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Genre</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Sélectionnez une genre" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="M">Masculin</SelectItem>
+                        <SelectItem value="F">Féminin</SelectItem>
+                        <SelectItem value="A">Non precisé</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -192,25 +217,13 @@ export function LeadForm({ initialData, onSubmit, isLoading }: LeadFormProps) {
               />
               <FormField
                 control={form.control}
-                name="assigned_agent"
+                name="agent"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Agent</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Type d'assurance" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Auto">Assurance Auto</SelectItem>
-                        <SelectItem value="Habitation">Assurance Habitation</SelectItem>
-                        <SelectItem value="Santé">Assurance Santé</SelectItem>
-                        <SelectItem value="Vie">Assurance Vie</SelectItem>
-                        <SelectItem value="Voyage">Assurance Voyage</SelectItem>
-                        <SelectItem value="Entreprise">Assurance Entreprise</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <FormLabel>Code agent</FormLabel>
+                    <FormControl>
+                      <Input placeholder="" {...field} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

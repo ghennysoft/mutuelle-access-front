@@ -1,28 +1,29 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate, useParams, Link } from "react-router-dom"
 import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { LeadForm } from "@/components/forms/lead-form"
+import { ProspectForm } from "@/components/forms/lead-form"
 import { toast } from "sonner"
-
-// Mock data
-const mockLead = {
-  id: "LEAD-2024-001",
-  name: "Marie Martin",
-  email: "marie.martin@email.com",
-  phone: "+33 1 98 76 54 32",
-  company: "Tech Solutions",
-  source: "Site web",
-  status: "Qualifié",
-  interest: "Auto",
-  budget: 200,
-  notes: "Intéressée par une assurance auto complète pour sa nouvelle voiture. Budget flexible.",
-}
+import api from "@/lib/axios"
 
 export default function LeadEdit() {
   const navigate = useNavigate()
   const { id } = useParams()
   const [isLoading, setIsLoading] = useState(false)
+  const [prospect, setProspect] = useState([]);
+
+  useEffect(()=>{
+    const getProspect = async () => {
+      await api.get('prospects/prospects/'+id)
+      .then((res)=>{
+        setProspect(res?.data)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getProspect();
+  }, []); 
 
   const handleSubmit = async (data: any) => {
     setIsLoading(true)
@@ -46,12 +47,12 @@ export default function LeadEdit() {
         </Link>
         <div>
           <h1 className="text-3xl font-bold">Modifier le lead</h1>
-          <p className="text-muted-foreground">Lead {mockLead.id}</p>
+          <p className="text-muted-foreground">Lead {prospect.id}</p>
         </div>
       </div>
 
-      <LeadForm 
-        initialData={mockLead}
+      <ProspectForm 
+        initialData={prospect}
         onSubmit={handleSubmit} 
         isLoading={isLoading} 
       />

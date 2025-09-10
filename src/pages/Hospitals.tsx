@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import api from "@/lib/axios";
 
 const hospitals = [
   {
@@ -107,11 +108,26 @@ const getTypeColor = (type: string) => {
 
 export default function Hospitals() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [hospitals, setHospitals] = useState([]);
+  console.log(hospitals);
+
+  useEffect(()=>{
+    const getHospitals = async () => {
+      await api.get('hospitals/hospitals/')
+      .then((res)=>{
+        setHospitals(res?.data?.results)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getHospitals();
+  }, []);
 
   const filteredHospitals = hospitals.filter(hospital =>
-    hospital.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    hospital.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    hospital.specialites.some(spec => spec.toLowerCase().includes(searchTerm.toLowerCase()))
+    hospital?.name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    hospital?.type?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    hospital?.specialites?.some(spec => spec?.toLowerCase()?.includes(searchTerm?.toLowerCase()))
   );
 
   const totalLits = hospitals.reduce((sum, hospital) => sum + hospital.litsDisponibles, 0);
@@ -150,7 +166,7 @@ export default function Hospitals() {
       </Card>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="bg-gradient-secondary border-0 shadow-green">
           <CardContent className="p-6">
             <div className="flex items-center space-x-2">
@@ -195,7 +211,7 @@ export default function Hospitals() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </div> */}
 
       {/* Hospitals Table */}
       <Card className="bg-gradient-secondary border-0 shadow-green">
@@ -210,73 +226,61 @@ export default function Hospitals() {
             <TableHeader>
               <TableRow>
                 <TableHead>Établissement</TableHead>
+                <TableHead>Contacts</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Spécialités</TableHead>
-                <TableHead>Localisation</TableHead>
-                <TableHead>Conventionnement</TableHead>
-                <TableHead>Note</TableHead>
-                <TableHead>Capacité</TableHead>
+                <TableHead>Adresse</TableHead>
+                <TableHead>Echéance contrat</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredHospitals.map((hospital) => (
-                <TableRow key={hospital.id} className="hover:bg-accent/50">
+                <TableRow key={hospital?.id} className="hover:bg-accent/50">
                   <TableCell>
                     <div>
-                      <div className="font-medium text-foreground">{hospital.nom}</div>
+                      <div className="font-medium text-foreground">{hospital?.name}</div>
                       <div className="text-sm text-muted-foreground">
-                        Partenaire depuis {new Date(hospital.partenaireDePuis).getFullYear()}
+                        Partenaire depuis {new Date(hospital?.contract_start_date).getFullYear()}
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className={getTypeColor(hospital.type)}>
-                      {hospital.type}
+                    <div className="space-y-1">
+                      <div className="flex items-center text-sm">
+                        <Mail className="w-4 h-4 mr-2 text-muted-foreground" />
+                        {hospital?.email}
+                      </div>
+                      <div className="flex items-center text-sm">
+                        <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
+                        {hospital?.phone}
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={getTypeColor(hospital?.type)}>
+                      {hospital?.type==='public'&&'Publique'}
+                      {hospital?.type==='private'&&'Privé'}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <div className="max-w-xs">
-                      {hospital.specialites.slice(0, 2).map((spec, index) => (
-                        <Badge key={index} variant="outline" className="mr-1 mb-1 text-xs">
-                          {spec}
-                        </Badge>
-                      ))}
-                      {hospital.specialites.length > 2 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{hospital.specialites.length - 2}
-                        </Badge>
-                      )}
-                    </div>
+                    {/* <Badge variant="outline" className={getConventionnementColor(hospital?.conventionnement)}>
+                      {hospital?.conventionnement}
+                      </Badge> */}
+                      {hospital?.speciality}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-start space-x-2">
                       <MapPin className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                       <div className="text-sm text-muted-foreground max-w-xs">
-                        {hospital.adresse}
+                        {hospital?.address}
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className={getConventionnementColor(hospital.conventionnement)}>
-                      {hospital.conventionnement}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
                     <div className="flex items-center space-x-1">
-                      <Star className="w-4 h-4 text-amber-500" />
-                      <span className="font-medium text-foreground">{hospital.note}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="text-center">
-                      <div className="font-medium text-foreground">{hospital.litsDisponibles}</div>
-                      <div className="text-xs text-muted-foreground">lits</div>
-                      {hospital.urgences24h && (
-                        <Badge variant="outline" className="text-xs mt-1 bg-red-50 text-red-700">
-                          Urgences 24h
-                        </Badge>
-                      )}
+                      {/* <Star className="w-4 h-4 text-amber-500" /> */}
+                      <span className="font-medium text-foreground">Du {new Date(hospital?.contract_start_date).toLocaleDateString()} au {new Date(hospital?.contract_end_date).toLocaleDateString()}</span>
                     </div>
                   </TableCell>
                   <TableCell>

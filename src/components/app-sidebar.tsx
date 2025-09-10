@@ -10,7 +10,8 @@ import {
   DollarSign,
   Calendar,
   Building,
-  Activity
+  Activity,
+  Tags
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
@@ -27,6 +28,7 @@ import {
 
 const mainItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Agents", url: "/agents", icon: Tags },
   { title: "Clients", url: "/clients", icon: Users },
   // { title: "Polices", url: "/policies", icon: Shield },
   { title: "Sinistres", url: "/claims", icon: AlertTriangle },

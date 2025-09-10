@@ -1,34 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom"
-import { ArrowLeft, Edit, Phone, Mail, Building, Calendar, Euro, User } from "lucide-react"
+import { ArrowLeft, Edit, Phone, Mail, Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { Progress } from "@/components/ui/progress"
 import api from "@/lib/axios";
 
-// Mock data
-const data = {
-  id: "LEAD-2024-001",
-  name: "Marie Martin",
-  email: "marie.martin@email.com",
-  phone: "+33 1 98 76 54 32",
-  company: "Tech Solutions",
-  source: "Site web",
-  status: "Qualifié",
-  interest: "Auto",
-  budget: 200,
-  notes: "Intéressée par une assurance auto complète pour sa nouvelle voiture. Budget flexible.",
-  dateCreated: "2024-01-20",
-  lastContact: "2024-01-22",
-  score: 85,
-  activities: [
-    { date: "2024-01-22", type: "Appel", description: "Discussion sur les besoins en assurance auto" },
-    { date: "2024-01-21", type: "Email", description: "Envoi de la brochure assurance auto" },
-    { date: "2024-01-20", type: "Formulaire", description: "Demande d'information via le site web" }
-  ]
-}
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -50,7 +28,6 @@ const getScoreColor = (score: number) => {
 export default function LeadDetail() {
   const { id } = useParams()
   const [prospect, setProspect] = useState([]);
-  console.log(prospect);
 
   useEffect(()=>{
     const getProspect = async () => {
@@ -97,20 +74,30 @@ export default function LeadDetail() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Source</label>
-                  <p className="font-medium">{prospect?.source}</p>
+                  <label className="text-sm font-medium text-muted-foreground">Genre</label>
+                  <p className="font-medium flex items-center gap-2">
+                    {prospect?.gender==='F'&&'Femme'}
+                    {prospect?.gender==='H'&&'Homme'}
+                    {prospect?.gender==='A'&&'Autre'}
+                  </p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Intérêt</label>
-                  <p className="font-medium">Assurance {prospect?.interest}</p>
+                  <label className="text-sm font-medium text-muted-foreground">Occupation</label>
+                  <p className="font-medium">
+                    {prospect?.occupation}
+                  </p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Budget mensuel</label>
-                  <p className="font-medium flex items-center gap-2">
-                    <Euro className="w-4 h-4" />
-                    {prospect?.budget} €
+                  <label className="text-sm font-medium text-muted-foreground">Source</label>
+                  <p className="font-medium">
+                    {prospect?.source==='web'&&'Site web'}
+                    {prospect?.source==='pub'&&'Publicité'}
+                    {prospect?.source==='social'&&'Réseau sociaux'}
+                    {prospect?.source==='activity'&&'Activité'}
+                    {prospect?.source==='friend'&&"Quelqu'un"}
+                    {prospect?.source==='other'&&'Autre'}
                   </p>
                 </div>
                 <div>
@@ -130,26 +117,26 @@ export default function LeadDetail() {
                     </Badge>
                   </div>
                 </div>
-                <div>
+                {/* <div>
                   <label className="text-sm font-medium text-muted-foreground">Score</label>
                   <div className="mt-1">
                     <span className={`font-bold ${getScoreColor(prospect?.score)}`}>
                       {prospect?.score}/100
                     </span>
                   </div>
-                </div>
+                </div> */}
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          {/* <Card>
             <CardHeader>
               <CardTitle>Notes</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm leading-relaxed">{prospect?.notes}</p>
             </CardContent>
-          </Card>
+          </Card> */}
 
           <Card>
             <CardHeader>
@@ -197,12 +184,12 @@ export default function LeadDetail() {
                     <Phone className="w-4 h-4" />
                     {prospect?.phone}
                   </div>
-                  {prospect?.company && (
+                  {/* {prospect?.company && (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Building className="w-4 h-4" />
                       {prospect?.company}
                     </div>
-                  )}
+                  )} */}
                 </div>
               </div>
               <Separator />
@@ -219,7 +206,7 @@ export default function LeadDetail() {
             </CardContent>
           </Card>
 
-          <Card>
+          {/* <Card>
             <CardHeader>
               <CardTitle>Score de qualification</CardTitle>
             </CardHeader>
@@ -240,7 +227,7 @@ export default function LeadDetail() {
                 </ul>
               </div>
             </CardContent>
-          </Card>
+          </Card> */}
         </div>
       </div>
     </div>

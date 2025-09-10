@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useNavigate } from "react-router-dom"
 
 export function Header() {
+  const user = JSON.parse(localStorage.getItem('user'))
   const navigate = useNavigate()
   return (
     <header className="h-16 border-b bg-card/50 backdrop-blur-sm flex items-center justify-between px-6 sticky top-0 z-50">
@@ -50,8 +51,8 @@ export function Header() {
           <DropdownMenuContent className="w-56" align="end">
             <DropdownMenuLabel>
               <div className="flex flex-col">
-                <p className="text-sm font-medium">Marie Dubois</p>
-                <p className="text-xs text-muted-foreground">Agent d'assurance</p>
+                <p className="text-sm font-medium">{user?.first_name} {user?.last_name}</p>
+                <p className="text-xs text-muted-foreground">{user?.role}</p>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
@@ -59,7 +60,7 @@ export function Header() {
             <DropdownMenuItem>Paramètres</DropdownMenuItem>
             <DropdownMenuItem>Aide</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive" onClick={()=>{localStorage.removeItem('token'); location.href='/login'}}>
+            <DropdownMenuItem className="text-destructive" onClick={()=>{localStorage.clear(); location.href='/login'}}>
               Se déconnecter
             </DropdownMenuItem>
           </DropdownMenuContent>

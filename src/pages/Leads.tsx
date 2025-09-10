@@ -87,10 +87,10 @@ const leads = [
 
 const getStatusColor = (status: string) => {
   switch (status) {
-    case "Très chaud": return "bg-red-100 text-red-800 border-red-200";
-    case "Chaud": return "bg-orange-100 text-orange-800 border-orange-200";
-    case "Tiède": return "bg-yellow-100 text-yellow-800 border-yellow-200";
-    case "Froid": return "bg-blue-100 text-blue-800 border-blue-200";
+    case "PO": return "bg-blue-100 text-blue-800 border-blue-200";
+    case "PNO": return "bg-yellow-100 text-yellow-800 border-yellow-200";
+    case "PN": return "bg-red-100 text-red-800 border-red-200";
+    // case "Chaud": return "bg-orange-100 text-orange-800 border-orange-200";
     default: return "bg-gray-100 text-gray-800 border-gray-200";
   }
 };
@@ -104,11 +104,9 @@ const getScoreColor = (score: number) => {
 
 const getInterestColor = (interest: string) => {
   switch (interest) {
-    case "Auto": return "bg-blue-100 text-blue-800 border-blue-200";
-    case "Habitation": return "bg-green-100 text-green-800 border-green-200";
-    case "Vie": return "bg-purple-100 text-purple-800 border-purple-200";
-    case "Santé": return "bg-pink-100 text-pink-800 border-pink-200";
-    case "Pro": return "bg-indigo-100 text-indigo-800 border-indigo-200";
+    case "PO": return "bg-green-100 text-green-800 border-green-200";
+    case "PNO": return "bg-blue-100 text-blue-800 border-blue-200";
+    case "PN": return "bg-purple-100 text-purple-800 border-purple-200";
     default: return "bg-gray-100 text-gray-800 border-gray-200";
   }
 };
@@ -257,11 +255,11 @@ export default function Leads() {
               <TableRow>
                 <TableHead>Prospect</TableHead>
                 <TableHead>Contact</TableHead>
+                <TableHead>Genre</TableHead>
+                <TableHead>Occupation</TableHead>
                 <TableHead>Source</TableHead>
-                <TableHead>Intérêt</TableHead>
-                <TableHead>Score</TableHead>
                 <TableHead>Statut</TableHead>
-                <TableHead>Commercial</TableHead>
+                <TableHead>Agent</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -270,17 +268,17 @@ export default function Leads() {
                 <TableRow key={prospect?.id} className="hover:bg-accent/50">
                   <TableCell>
                     <div className="flex items-center space-x-3">
-                      <Avatar className="w-10 h-10">
+                      {/* <Avatar className="w-10 h-10">
                         <AvatarImage src={`/placeholder-avatar-${prospect?.id}.jpg`} />
                         <AvatarFallback className="bg-gradient-primary text-primary-foreground">
                           {prospect?.first_name?.slice(0,1)}{prospect?.last_name?.slice(0,1)}
                         </AvatarFallback>
-                      </Avatar>
+                      </Avatar> */}
                       <div>
-                        <div className="font-medium text-foreground">{prospect?.nom}</div>
-                        <div className="text-sm text-muted-foreground">
-                          {new Date(prospect?.created_at).toLocaleDateString('fr-FR')}
-                        </div>
+                        <div className="font-medium text-foreground">{prospect?.first_name}&nbsp;{prospect?.last_name}</div>
+                        <small className="text-muted-foreground">
+                          Le&nbsp;{new Date(prospect?.created_at).toLocaleDateString('fr-FR')}
+                        </small>
                       </div>
                     </div>
                   </TableCell>
@@ -297,28 +295,32 @@ export default function Leads() {
                     </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {prospect?.source}
+                    {prospect?.gender==='F'&&'Femme'}
+                    {prospect?.gender==='H'&&'Homme'}
+                    {prospect?.gender==='A'&&'Autre'}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className={getInterestColor(prospect?.interet)}>
-                      {prospect?.status}
-                    </Badge>
+                    {prospect?.occupation}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center space-x-2">
-                      <span className={`text-lg font-bold ${getScoreColor(prospect?.score)}`}>
-                        {prospect?.score}
-                      </span>
-                      <Star className={`w-4 h-4 ${getScoreColor(prospect?.score)}`} />
+                      {prospect?.source==='web'&&'Site web'}
+                      {prospect?.source==='pub'&&'Publicité'}
+                      {prospect?.source==='social'&&'Réseau sociaux'}
+                      {prospect?.source==='activity'&&'Activité'}
+                      {prospect?.source==='friend'&&"Quelqu'un"}
+                      {prospect?.source==='other'&&'Autre'}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className={getStatusColor(prospect?.statut)}>
-                      {prospect?.status}
+                    <Badge variant="outline" className={getStatusColor(prospect?.status)}>
+                      {prospect?.status==='PO'&&'Promesse officielle'}
+                      {prospect?.status==='PNO'&&'Promesse non officielle'}
+                      {prospect?.status==='PN'&&'Promesse non interessé'}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {prospect?.commercial}
+                    {prospect?.agent ? prospect?.agent : '-----'}
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">

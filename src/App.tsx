@@ -7,6 +7,10 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Header } from "@/components/layout/header";
 import Index from "./pages/Index";
+import Agents from "./pages/Agents";
+import AgentAdd from "./pages/AgentAdd";
+import AgentDetail from "./pages/AgentDetail";
+import AgentEdit from "./pages/AgentEdit";
 import Clients from "./pages/Clients";
 import ClientAdd from "./pages/ClientAdd";
 import ClientDetail from "./pages/ClientDetail";
@@ -20,8 +24,8 @@ import ClaimDetail from "./pages/ClaimDetail";
 import ClaimAdd from "./pages/ClaimAdd";
 import ClaimEdit from "./pages/ClaimEdit";
 import Leads from "./pages/Leads";
-import LeadDetail from "./pages/LeadDetail";
-import LeadAdd from "./pages/LeadAdd";
+import LeadDetail from "./pages/AgentDetail";
+import LeadAdd from "./pages/AgentAdd";
 import LeadEdit from "./pages/LeadEdit";
 import Reports from "./pages/Reports";
 import Sales from "./pages/Sales";
@@ -77,6 +81,10 @@ const App = () => (
                   <Route path="*" element={<Navigate to={'/'} />} />
                   <Route path="/" element={<Index />} />
                   <Route path="/user/add" element={<AddUser />} />
+                  <Route path="/agents" element={<Agents />} />
+                  <Route path="/agents/add" element={<AgentAdd />} />
+                  <Route path="/agents/:id/edit" element={<AgentEdit />} />
+                  <Route path="/agents/:id" element={<AgentDetail />} />
                   <Route path="/clients" element={<Clients />} />
                   <Route path="/clients/add" element={<ClientAdd />} />
                   <Route path="/clients/:id" element={<ClientDetail />} />

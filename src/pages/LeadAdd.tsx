@@ -2,9 +2,7 @@ import { useState } from "react"
 import { useNavigate, Link } from "react-router-dom"
 import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { LeadForm } from "@/components/forms/lead-form"
-import { toast } from "sonner"
-import api from "@/lib/axios";
+import { ProspectForm } from "@/components/forms/lead-form"
 
 export default function LeadAdd() {
   const navigate = useNavigate()
@@ -17,7 +15,7 @@ export default function LeadAdd() {
       const resp = await api.post("prospects/prospects/", data)
       console.log({resp});
       
-      toast.success("Lead créé avec succès!")
+      toast.success("Prospect créé avec succès!")
       navigate("/leads")
       setIsLoading(false)
     } catch (error) {
@@ -41,7 +39,7 @@ export default function LeadAdd() {
         </div>
       </div>
 
-      <LeadForm onSubmit={handleSubmit} isLoading={isLoading} />
+      <ProspectForm onSubmit={handleSubmit} isLoading={isLoading} />
     </div>
   )
 }
