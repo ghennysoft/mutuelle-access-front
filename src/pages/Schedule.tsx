@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -111,10 +112,12 @@ export default function Schedule() {
           <h1 className="text-3xl font-bold text-foreground">Agenda</h1>
           <p className="text-muted-foreground">Planifiez et suivez vos rendez-vous et activités</p>
         </div>
+        <Link to={"/schedule/add"}>
         <Button className="bg-gradient-primary shadow-green hover:shadow-glow">
           <Plus className="w-4 h-4 mr-2" />
           Nouveau rendez-vous
         </Button>
+        </Link>
       </div>
 
       {/* Search */}
@@ -194,9 +197,11 @@ export default function Schedule() {
                 <Button variant="outline" size="sm">
                   <Mail className="w-4 h-4" />
                 </Button>
-                <Button variant="outline" size="sm">
-                  Modifier
-                </Button>
+                <Link to={`/schedule/${event?.id}/edit`}>
+                  <Button variant="outline" size="sm">
+                    Modifier
+                  </Button>
+                </Link>
               </div>
             </div>
           ))}
@@ -239,12 +244,16 @@ export default function Schedule() {
               </div>
               
               <div className="flex space-x-2">
+                <Link to={`/schedule/${event?.id}`}>
                 <Button variant="outline" size="sm">
                   Détails
                 </Button>
+                </Link>
+                <Link to={`/schedule/${event?.id}/edit`}>
                 <Button variant="outline" size="sm">
                   Modifier
                 </Button>
+                </Link>
               </div>
             </div>
           ))}

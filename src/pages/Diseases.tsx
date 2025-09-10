@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -152,10 +153,12 @@ export default function Diseases() {
           <h1 className="text-3xl font-bold text-foreground">Types de maladies couvertes</h1>
           <p className="text-muted-foreground">Couverture médicale et conditions de prise en charge</p>
         </div>
-        <Button className="bg-gradient-primary shadow-green hover:shadow-glow">
-          <Plus className="w-4 h-4 mr-2" />
-          Ajouter une couverture
-        </Button>
+        <Link to={"/diseases/add"}>
+          <Button className="bg-gradient-primary shadow-green hover:shadow-glow">
+            <Plus className="w-4 h-4 mr-2" />
+            Ajouter une couverture
+          </Button>
+        </Link>
       </div>
 
       {/* Search */}
@@ -281,12 +284,16 @@ export default function Diseases() {
                 </div>
 
                 <div className="flex space-x-2 pt-2">
-                  <Button variant="outline" size="sm" className="flex-1">
-                    Détails
-                  </Button>
-                  <Button variant="outline" size="sm" className="flex-1">
-                    Modifier
-                  </Button>
+                  <Link to={`/diseases/${disease?.id}`}>
+                    <Button variant="outline" size="sm" className="flex-1">
+                      Détails
+                    </Button>
+                  </Link>
+                  <Link to={`/diseases/${disease?.id}/edit`}>
+                    <Button variant="outline" size="sm" className="flex-1">
+                      Modifier
+                    </Button>
+                  </Link>
                 </div>
               </CardContent>
             </Card>

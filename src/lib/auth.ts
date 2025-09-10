@@ -57,15 +57,21 @@ export const updateProfile = async (profileData) => {
 };
 
 export const refreshToken = async () => {
-  const refresh = localStorage.getItem('refresh');
-  if (!refresh) throw new Error('No refresh token');
-  
-  const response = await api.post('auth/token/refresh/', { refresh });
-  localStorage.setItem('access', response.data.access);
-  return response.data.access;
-};
-
-export const logout = () => {
-  localStorage.clear();
-  location.href='/';
+  try {
+    const refresh = localStorage.getItem('refresh');
+    if (!refresh) {
+      throw new Error('No refresh token');
+    }
+    
+    const response = await api.post('auth/token/refresh/', { refresh });
+    const newAccessToken = response.data.access;
+    
+    // Stocker le nouveau token sans JSON.stringify
+    localStorage.setItem('access', newAccessToken);
+    return newAccessToken;
+  } catch (error) {
+    localStorage.removeItem('access');
+    localStorage.removeItem('refresh');
+    throw error;
+  }
 };

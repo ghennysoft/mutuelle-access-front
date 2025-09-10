@@ -25,8 +25,8 @@ export default function Login() {
     try {
       const resp = await axios.post(apiURL+'/api/auth/login/', {email, password});
       localStorage.setItem('user', JSON.stringify(resp?.data?.user));
-      localStorage.setItem('access', JSON.stringify(resp?.data?.access));
-      localStorage.setItem('refresh', JSON.stringify(resp?.data?.refresh));
+      localStorage.setItem('access', resp?.data?.access);
+      localStorage.setItem('refresh', resp?.data?.refresh);
       location.href='/'
       toast({
       title: "Connexion réussie",

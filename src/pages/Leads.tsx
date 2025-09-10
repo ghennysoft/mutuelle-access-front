@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +14,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import api from "@/lib/axios";
+
 
 const leads = [
   {
@@ -111,14 +113,31 @@ const getInterestColor = (interest: string) => {
   }
 };
 
-export default function Leads() {
+export default function Leads() { 
   const [searchTerm, setSearchTerm] = useState("");
+  const [prospects, setProspects] = useState([]);
+  console.log(prospects);
 
-  const filteredLeads = leads.filter(lead =>
-    lead.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    lead.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    lead.interet.toLowerCase().includes(searchTerm.toLowerCase())
+  useEffect(()=>{
+    const getProspects = async () => {
+      await api.get('prospects/prospects/')
+      .then((res)=>{
+        setProspects(res?.data?.results)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getProspects();
+  }, []); 
+
+  const filteredProspects = prospects?.filter(prospect =>
+    prospect?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    prospect?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    prospect?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    prospect?.status?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
+  console.log(filteredProspects)
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -158,7 +177,7 @@ export default function Leads() {
       </Card>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      {/* <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <Card className="bg-gradient-secondary border-0 shadow-green">
           <CardContent className="p-6">
             <div className="flex items-center space-x-2">
@@ -222,14 +241,14 @@ export default function Leads() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </div> */}
 
       {/* Leads Table */}
       <Card className="bg-gradient-secondary border-0 shadow-green">
         <CardHeader>
           <CardTitle className="text-foreground">Liste des prospects</CardTitle>
           <CardDescription className="text-muted-foreground">
-            {filteredLeads.length} prospect(s) trouvé(s)
+            {filteredProspects?.length} prospect(s) trouvé(s)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -247,20 +266,20 @@ export default function Leads() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredLeads.map((lead) => (
-                <TableRow key={lead.id} className="hover:bg-accent/50">
+              {filteredProspects?.map((prospect) => (
+                <TableRow key={prospect?.id} className="hover:bg-accent/50">
                   <TableCell>
                     <div className="flex items-center space-x-3">
                       <Avatar className="w-10 h-10">
-                        <AvatarImage src={`/placeholder-avatar-${lead.id}.jpg`} />
+                        <AvatarImage src={`/placeholder-avatar-${prospect?.id}.jpg`} />
                         <AvatarFallback className="bg-gradient-primary text-primary-foreground">
-                          {lead.nom.split(' ').map(n => n[0]).join('')}
+                          {prospect?.first_name?.slice(0,1)}{prospect?.last_name?.slice(0,1)}
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <div className="font-medium text-foreground">{lead.nom}</div>
+                        <div className="font-medium text-foreground">{prospect?.nom}</div>
                         <div className="text-sm text-muted-foreground">
-                          {new Date(lead.dateContact).toLocaleDateString('fr-FR')}
+                          {new Date(prospect?.created_at).toLocaleDateString('fr-FR')}
                         </div>
                       </div>
                     </div>
@@ -269,44 +288,44 @@ export default function Leads() {
                     <div className="space-y-1">
                       <div className="flex items-center text-sm">
                         <Mail className="w-4 h-4 mr-2 text-muted-foreground" />
-                        {lead.email}
+                        {prospect?.email}
                       </div>
                       <div className="flex items-center text-sm">
                         <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
-                        {lead.telephone}
+                        {prospect?.phone}
                       </div>
                     </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {lead.source}
+                    {prospect?.source}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className={getInterestColor(lead.interet)}>
-                      {lead.interet}
+                    <Badge variant="outline" className={getInterestColor(prospect?.interet)}>
+                      {prospect?.status}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center space-x-2">
-                      <span className={`text-lg font-bold ${getScoreColor(lead.score)}`}>
-                        {lead.score}
+                      <span className={`text-lg font-bold ${getScoreColor(prospect?.score)}`}>
+                        {prospect?.score}
                       </span>
-                      <Star className={`w-4 h-4 ${getScoreColor(lead.score)}`} />
+                      <Star className={`w-4 h-4 ${getScoreColor(prospect?.score)}`} />
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className={getStatusColor(lead.statut)}>
-                      {lead.statut}
+                    <Badge variant="outline" className={getStatusColor(prospect?.statut)}>
+                      {prospect?.status}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {lead.commercial}
+                    {prospect?.commercial}
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">
                       <Button variant="outline" size="sm" className="hover:bg-primary/5">
                         <Phone className="w-4 h-4" />
                       </Button>
-                      <Link to={`/leads/${lead.id}`}>
+                      <Link to={`/leads/${prospect?.id}`}>
                         <Button variant="outline" size="sm" className="hover:bg-primary/5">
                           Voir
                         </Button>

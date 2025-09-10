@@ -178,11 +178,12 @@ export function LeadForm({ initialData, onSubmit, isLoading }: LeadFormProps) {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="Nouveau">Nouveau</SelectItem>
-                        <SelectItem value="Contacté">Contacté</SelectItem>
-                        <SelectItem value="Qualifié">Qualifié</SelectItem>
-                        <SelectItem value="Converti">Converti</SelectItem>
-                        <SelectItem value="Perdu">Perdu</SelectItem>
+                        <SelectItem value="new">Nouveau</SelectItem>
+                        <SelectItem value="contacted">Contacté</SelectItem>
+                        <SelectItem value="qualified">Qualifié</SelectItem>
+                        <SelectItem value="converted">Converti</SelectItem>
+                        <SelectItem value="not_interested">Non intéressé</SelectItem>
+                        <SelectItem value="lost">Perdu</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

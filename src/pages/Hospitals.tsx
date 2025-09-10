@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -125,10 +126,12 @@ export default function Hospitals() {
           <h1 className="text-3xl font-bold text-foreground">Hôpitaux partenaires</h1>
           <p className="text-muted-foreground">Réseau de soins conventionnés et partenaires</p>
         </div>
-        <Button className="bg-gradient-primary shadow-green hover:shadow-glow">
-          <Plus className="w-4 h-4 mr-2" />
-          Ajouter un partenaire
-        </Button>
+        <Link to={"/hospitals/add"}>
+          <Button className="bg-gradient-primary shadow-green hover:shadow-glow">
+            <Plus className="w-4 h-4 mr-2" />
+            Ajouter un partenaire
+          </Button>
+        </Link>
       </div>
 
       {/* Search */}
@@ -284,9 +287,11 @@ export default function Hospitals() {
                       <Button variant="outline" size="sm" className="hover:bg-primary/5">
                         <Mail className="w-4 h-4" />
                       </Button>
+                      <Link to={`/hospitals/${hospital?.id}`}>
                       <Button variant="outline" size="sm" className="hover:bg-primary/5">
                         Voir
                       </Button>
+                      </Link>
                     </div>
                   </TableCell>
                 </TableRow>

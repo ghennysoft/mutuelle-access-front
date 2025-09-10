@@ -10,14 +10,20 @@ import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 
 interface ClientFormData {
-  nom: string;
-  prenom: string;
-  email: string;
-  telephone: string;
-  adresse: string;
-  dateNaissance: string;
-  typeClient: string;
-  notes?: string;
+  unique_id: string;
+  user: string;
+  gender: string;
+  date_of_birth: string;
+  emergency_contact: string;
+  emergency_phone: string;
+  pack_type: string;
+  registration_date: string;
+  activation_date: string;
+  expiration_date: string;
+  is_active: string;
+  agent: string;
+  beneficiary_name: string;
+  beneficiary_relation: string;
 }
 
 interface ClientFormProps {

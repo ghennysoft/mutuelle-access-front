@@ -28,8 +28,17 @@ import Sales from "./pages/Sales";
 import SaleDetail from "./pages/SaleDetail";
 import Invoice from "./pages/Invoice";
 import Schedule from "./pages/Schedule";
+import AppointmentDetail from "./pages/AppointentDetail";
+import AppointmentAdd from "./pages/AppointentAdd";
+import AppointmentEdit from "./pages/AppointentEdit";
 import Hospitals from "./pages/Hospitals";
+import HospitalDetail from "./pages/HospitalDetail";
+import HospitalAdd from "./pages/HospitalAdd";
+import HospitalEdit from "./pages/HospitalEdit";
 import Diseases from "./pages/Diseases";
+import DiseaseDetail from "./pages/DiseaseDetail";
+import DiseaseAdd from "./pages/DiseaseAdd";
+import DiseaseEdit from "./pages/DiseaseEdit";
 import Analytics from "./pages/Analytics";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
@@ -89,8 +98,17 @@ const App = () => (
                   <Route path="/sales/:id" element={<SaleDetail />} />
                   <Route path="/invoice/:id" element={<Invoice />} />
                   <Route path="/schedule" element={<Schedule />} />
+                  <Route path="/schedule/:id" element={<AppointmentDetail />} />
+                  <Route path="/schedule/add" element={<AppointmentAdd />} />
+                  <Route path="/schedule/:id/edit" element={<AppointmentEdit />} />
                   <Route path="/hospitals" element={<Hospitals />} />
+                  <Route path="/hospitals/:id" element={<HospitalDetail />} />
+                  <Route path="/hospitals/add" element={<HospitalAdd />} />
+                  <Route path="/hospitals/:id/edit" element={<HospitalEdit />} />
                   <Route path="/diseases" element={<Diseases />} />
+                  <Route path="/diseases/:id" element={<DiseaseDetail />} />
+                  <Route path="/diseases/add" element={<DiseaseAdd />} />
+                  <Route path="/diseases/:id/edit" element={<DiseaseEdit />} />
                   <Route path="/analytics" element={<Analytics />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="*" element={<NotFound />} />

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom"
 import { ArrowLeft, Edit, Phone, Mail, Building, Calendar, Euro, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -5,9 +6,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Progress } from "@/components/ui/progress"
+import api from "@/lib/axios";
 
 // Mock data
-const mockLead = {
+const data = {
   id: "LEAD-2024-001",
   name: "Marie Martin",
   email: "marie.martin@email.com",
@@ -47,6 +49,21 @@ const getScoreColor = (score: number) => {
 
 export default function LeadDetail() {
   const { id } = useParams()
+  const [prospect, setProspect] = useState([]);
+  console.log(prospect);
+
+  useEffect(()=>{
+    const getProspect = async () => {
+      await api.get('prospects/prospects/'+id)
+      .then((res)=>{
+        setProspect(res?.data)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getProspect();
+  }, []); 
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -59,8 +76,8 @@ export default function LeadDetail() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold">{mockLead.name}</h1>
-            <p className="text-muted-foreground">Lead {mockLead.id}</p>
+            <h1 className="text-3xl font-bold">{prospect?.first_name} {prospect?.last_name}</h1>
+            {/* <p className="text-muted-foreground">Prospect {prospect?.id}</p> */}
           </div>
         </div>
         <Link to={`/leads/${id}/edit`}>
@@ -81,11 +98,11 @@ export default function LeadDetail() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Source</label>
-                  <p className="font-medium">{mockLead.source}</p>
+                  <p className="font-medium">{prospect?.source}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Intérêt</label>
-                  <p className="font-medium">Assurance {mockLead.interest}</p>
+                  <p className="font-medium">Assurance {prospect?.interest}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -93,14 +110,14 @@ export default function LeadDetail() {
                   <label className="text-sm font-medium text-muted-foreground">Budget mensuel</label>
                   <p className="font-medium flex items-center gap-2">
                     <Euro className="w-4 h-4" />
-                    {mockLead.budget} €
+                    {prospect?.budget} €
                   </p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Date de création</label>
                   <p className="font-medium flex items-center gap-2">
                     <Calendar className="w-4 h-4" />
-                    {new Date(mockLead.dateCreated).toLocaleDateString('fr-FR')}
+                    {new Date(prospect?.created_at).toLocaleDateString('fr-FR')}
                   </p>
                 </div>
               </div>
@@ -108,16 +125,16 @@ export default function LeadDetail() {
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Statut</label>
                   <div className="mt-1">
-                    <Badge className={getStatusColor(mockLead.status)}>
-                      {mockLead.status}
+                    <Badge className={getStatusColor(prospect?.status)}>
+                      {prospect?.status}
                     </Badge>
                   </div>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Score</label>
                   <div className="mt-1">
-                    <span className={`font-bold ${getScoreColor(mockLead.score)}`}>
-                      {mockLead.score}/100
+                    <span className={`font-bold ${getScoreColor(prospect?.score)}`}>
+                      {prospect?.score}/100
                     </span>
                   </div>
                 </div>
@@ -130,7 +147,7 @@ export default function LeadDetail() {
               <CardTitle>Notes</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm leading-relaxed">{mockLead.notes}</p>
+              <p className="text-sm leading-relaxed">{prospect?.notes}</p>
             </CardContent>
           </Card>
 
@@ -139,8 +156,8 @@ export default function LeadDetail() {
               <CardTitle>Historique des activités</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {mockLead.activities.map((activity, index) => (
+              {/* <div className="space-y-4">
+                {prospect?.activities.map((activity, index) => (
                   <div key={index} className="flex items-start gap-3 p-3 border rounded-lg">
                     <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                       {activity.type === "Appel" && <Phone className="w-4 h-4" />}
@@ -158,7 +175,7 @@ export default function LeadDetail() {
                     </div>
                   </div>
                 ))}
-              </div>
+              </div> */}
             </CardContent>
           </Card>
         </div>
@@ -170,20 +187,20 @@ export default function LeadDetail() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <h4 className="font-medium">{mockLead.name}</h4>
+                <h4 className="font-medium">{prospect?.first_name} {prospect?.last_name}</h4>
                 <div className="space-y-2 mt-2">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Mail className="w-4 h-4" />
-                    {mockLead.email}
+                    {prospect?.email}
                   </div>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Phone className="w-4 h-4" />
-                    {mockLead.phone}
+                    {prospect?.phone}
                   </div>
-                  {mockLead.company && (
+                  {prospect?.company && (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Building className="w-4 h-4" />
-                      {mockLead.company}
+                      {prospect?.company}
                     </div>
                   )}
                 </div>
@@ -208,10 +225,10 @@ export default function LeadDetail() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-center">
-                <div className={`text-3xl font-bold ${getScoreColor(mockLead.score)}`}>
-                  {mockLead.score}/100
+                <div className={`text-3xl font-bold ${getScoreColor(prospect?.score)}`}>
+                  {prospect?.score}/100
                 </div>
-                <Progress value={mockLead.score} className="mt-2" />
+                <Progress value={prospect?.score} className="mt-2" />
               </div>
               <div className="text-sm text-muted-foreground">
                 <p>Score basé sur :</p>

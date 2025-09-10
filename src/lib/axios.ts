@@ -12,7 +12,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = JSON.parse(localStorage.getItem('access'));
+    const token = localStorage.getItem('access');
     if (token) {
       config.headers['Authorization'] = `Bearer ${token}`;
     }
@@ -24,26 +24,27 @@ api.interceptors.request.use(
 );
 
 api.interceptors.response.use(
-  (response) => response,                       
+  (response) => response,
   async (error) => {
-    console.log({error});
     const originalRequest = error.config;
-    
-    if (error.response.status === 401 && !originalRequest._retry) {
+    console.log(error);
+    // Éviter la boucle sur les requêtes de rafraîchissement
+    if (error.response?.status === 401 && 
+        !originalRequest.url.includes('auth/token/refresh') &&
+        !originalRequest._retry) {
+      
       originalRequest._retry = true;
       
       try {
-        const newToken = await refreshToken();
-        localStorage.setItem('access', newToken);
-        api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-        console.log({api}); 
-
+        // const newToken = await refreshToken();
+        // localStorage.setItem('access', newToken);
+        // api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+        
         return api(originalRequest);
       } catch (refreshError) {
-        // Si le refresh token échoue, déconnecter l'utilisateur
-        localStorage.clear();
+        localStorage.removeItem('access');
+        localStorage.removeItem('refresh');
         window.location.href = '/login';
-        console.log(refreshError)
         return Promise.reject(refreshError);
       }
     }
