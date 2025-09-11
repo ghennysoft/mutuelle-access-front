@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import api from "@/lib/axios";
 
 const diseases = [
   {
@@ -130,20 +131,35 @@ const getIcon = (iconName: string) => {
 
 export default function Diseases() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [diseases, setDiseases] = useState([]);
+  console.log(diseases);
+
+  useEffect(()=>{
+    const getDiseases = async () => {
+      await api.get('hospitals/diseases/')
+      .then((res)=>{
+        setDiseases(res?.data?.results)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getDiseases();
+  }, []);
 
   const filteredDiseases = diseases.filter(disease =>
-    disease.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    disease.categorie.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    disease.description.toLowerCase().includes(searchTerm.toLowerCase())
+    disease?.name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    disease?.category?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    disease?.description?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
 
-  const totalPlafond = diseases.reduce((sum, disease) => 
-    sum + parseFloat(disease.plafond.replace(/[€,]/g, '')), 0
-  );
-  const completeCoverage = diseases.filter(d => d.couverture === "Complète").length;
-  const averageReimbursement = diseases.reduce((sum, d) => 
-    sum + parseInt(d.remboursement.replace('%', '')), 0
-  ) / diseases.length;
+  // const totalPlafond = diseases.reduce((sum, disease) => 
+  //   sum + parseFloat(disease?.plafond.replace(/[€,]/g, '')), 0
+  // );
+  // const completeCoverage = diseases.filter(d => d.couverture === "Complète").length;
+  // const averageReimbursement = diseases.reduce((sum, d) => 
+  //   sum + parseInt(d.remboursement.replace('%', '')), 0
+  // ) / diseases.length;
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -177,7 +193,7 @@ export default function Diseases() {
       </Card>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="bg-gradient-secondary border-0 shadow-green">
           <CardContent className="p-6">
             <div className="flex items-center space-x-2">
@@ -224,64 +240,64 @@ export default function Diseases() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </div> */}
 
       {/* Disease Categories Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredDiseases.map((disease) => {
-          const IconComponent = getIcon(disease.icon);
+          const IconComponent = getIcon(disease?.icon);
           return (
-            <Card key={disease.id} className="bg-gradient-secondary border-0 shadow-green hover:shadow-glow transition-shadow">
+            <Card key={disease?.id} className="bg-gradient-secondary border-0 shadow-green hover:shadow-glow transition-shadow">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-gradient-primary rounded-lg flex items-center justify-center">
                       <IconComponent className="w-5 h-5 text-primary-foreground" />
                     </div>
-                    <div>
-                      <CardTitle className="text-lg text-foreground">{disease.nom}</CardTitle>
-                      <Badge variant="outline" className={getCategorieColor(disease.categorie)}>
-                        {disease.categorie}
+                    <div> 
+                      <CardTitle className="text-lg text-foreground">{disease?.name}</CardTitle>
+                      <Badge variant="outline" className={getCategorieColor(disease?.categorie)}>
+                        {disease?.category}
                       </Badge>
                     </div>
                   </div>
-                  <Badge variant="outline" className={getCouvertureColor(disease.couverture)}>
-                    {disease.couverture}
+                  <Badge variant="outline" className={getCouvertureColor(disease?.couverture)}>
+                    {disease?.coverage_type}
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground">{disease.description}</p>
+                <p className="text-sm text-muted-foreground">{disease?.description}</p>
                 
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <p className="text-muted-foreground">Plafond</p>
-                    <p className="font-semibold text-primary">{disease.plafond}</p>
+                    <p className="font-semibold text-primary">{disease?.coverage_limit} $</p>
                   </div>
-                  <div>
+                  {/* <div>
                     <p className="text-muted-foreground">Remboursement</p>
-                    <p className="font-semibold text-green-600">{disease.remboursement}</p>
+                    <p className="font-semibold text-green-600">{disease?.remboursement}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Franchise</p>
-                    <p className="font-medium text-foreground">{disease.franchise}</p>
+                    <p className="font-medium text-foreground">{disease?.franchise}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Délai carence</p>
-                    <p className="font-medium text-foreground">{disease.delaiCarence}</p>
-                  </div>
+                    <p className="font-medium text-foreground">{disease?.delaiCarence}</p>
+                  </div> */}
                 </div>
 
-                <div>
+                {/* <div>
                   <p className="text-sm text-muted-foreground mb-2">Spécialistes</p>
                   <div className="flex flex-wrap gap-1">
-                    {disease.specialistes.map((spec, index) => (
+                    {disease?.specialistes.map((spec, index) => (
                       <Badge key={index} variant="outline" className="text-xs">
                         {spec}
                       </Badge>
                     ))}
                   </div>
-                </div>
+                </div> */}
 
                 <div className="flex space-x-2 pt-2">
                   <Link to={`/diseases/${disease?.id}`}>

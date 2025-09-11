@@ -38,7 +38,7 @@ export default function LeadEdit() {
 
   return (
     <div className="container mx-auto p-6 max-w-4xl">
-      <div className="flex items-center gap-4 mb-6">
+      {/* <div className="flex items-center gap-4 mb-6">
         <Link to={`/leads/${id}`}>
           <Button variant="outline" size="sm">
             <ArrowLeft className="w-4 h-4 mr-2" />
@@ -46,10 +46,10 @@ export default function LeadEdit() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-3xl font-bold">Modifier le lead</h1>
+          <h1 className="text-3xl font-bold">Modifier le prospect</h1>
           <p className="text-muted-foreground">Lead {prospect.id}</p>
         </div>
-      </div>
+      </div> */}
 
       <ProspectForm 
         initialData={prospect}

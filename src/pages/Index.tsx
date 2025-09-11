@@ -17,7 +17,7 @@ const Index = () => {
         />
         <div className="relative z-10">
           <h1 className="text-3xl font-bold mb-2">
-            Tableau de bord AssureCRM
+            Tableau de bord MAS
           </h1>
           <p className="text-primary-foreground/80 mb-6 max-w-2xl">
             Gérez efficacement vos clients, polices et sinistres avec notre plateforme intégrée. 

@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Heart, Brain, Eye, Bone, Activity, Stethoscope, Euro, Clock, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import api from "@/lib/axios";
 
 const diseases = [
   {
@@ -65,7 +67,21 @@ const getIcon = (iconName: string) => {
 
 export default function DiseaseDetail() {
   const { id } = useParams();
-  const disease = diseases.find(d => d.id === id);
+  const [disease, setDisease] = useState([]);
+  console.log(disease);
+
+  useEffect(()=>{
+    const getDisease = async () => {
+      await api.get('hospitals/diseases/'+id)
+      .then((res)=>{
+        setDisease(res?.data)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getDisease();
+  }, []); 
 
   if (!disease) {
     return (
@@ -78,7 +94,7 @@ export default function DiseaseDetail() {
     );
   }
 
-  const IconComponent = getIcon(disease.icon);
+  const IconComponent = getIcon(disease?.icon);
 
   return (
     <div className="p-6 space-y-6 max-w-6xl mx-auto">
@@ -96,7 +112,7 @@ export default function DiseaseDetail() {
               <IconComponent className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">{disease.nom}</h1>
+              <h1 className="text-3xl font-bold text-foreground">{disease?.name}</h1>
               <p className="text-muted-foreground">Détails de la couverture médicale</p>
             </div>
           </div>
@@ -120,11 +136,11 @@ export default function DiseaseDetail() {
               <div className="flex items-center justify-between">
                 <CardTitle>Informations générales</CardTitle>
                 <div className="flex space-x-2">
-                  <Badge variant="outline" className={getCategorieColor(disease.categorie)}>
-                    {disease.categorie}
+                  <Badge variant="outline" className={getCategorieColor(disease?.category)}>
+                    {disease?.category}
                   </Badge>
-                  <Badge variant="outline" className={getCouvertureColor(disease.couverture)}>
-                    {disease.couverture}
+                  <Badge variant="outline" className={getCouvertureColor(disease?.coverage_type)}>
+                    {disease?.coverage_type}
                   </Badge>
                 </div>
               </div>
@@ -132,7 +148,7 @@ export default function DiseaseDetail() {
             <CardContent className="space-y-4">
               <div>
                 <h3 className="font-semibold text-foreground mb-2">Description des pathologies couvertes</h3>
-                <p className="text-muted-foreground">{disease.description}</p>
+                <p className="text-muted-foreground">{disease?.description}</p>
               </div>
             </CardContent>
           </Card>
@@ -152,36 +168,36 @@ export default function DiseaseDetail() {
                   <div className="p-4 bg-background rounded-lg border">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Plafond de remboursement</span>
-                      <span className="text-2xl font-bold text-primary">{disease.plafond}</span>
+                      <span className="text-2xl font-bold text-primary">{disease?.coverage_limit} $</span>
                     </div>
                   </div>
-                  <div className="p-4 bg-background rounded-lg border">
+                  {/* <div className="p-4 bg-background rounded-lg border">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Taux de remboursement</span>
-                      <span className="text-2xl font-bold text-green-600">{disease.remboursement}</span>
+                      <span className="text-2xl font-bold text-green-600">{disease?.remboursement}</span>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
-                <div className="space-y-4">
+                {/* <div className="space-y-4">
                   <div className="p-4 bg-background rounded-lg border">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Franchise</span>
-                      <span className="text-xl font-semibold text-foreground">{disease.franchise}</span>
+                      <span className="text-xl font-semibold text-foreground">{disease?.franchise}</span>
                     </div>
                   </div>
                   <div className="p-4 bg-background rounded-lg border">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Délai de carence</span>
-                      <span className="text-xl font-semibold text-foreground">{disease.delaiCarence}</span>
+                      <span className="text-xl font-semibold text-foreground">{disease?.delaiCarence}</span>
                     </div>
                   </div>
-                </div>
+                </div> */}
               </div>
             </CardContent>
           </Card>
 
           {/* Specialists */}
-          <Card className="bg-gradient-secondary border-0 shadow-green">
+          {/* <Card className="bg-gradient-secondary border-0 shadow-green">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Users className="w-5 h-5 text-primary" />
@@ -191,14 +207,14 @@ export default function DiseaseDetail() {
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
-                {disease.specialistes.map((spec, index) => (
+                {disease?.specialistes.map((spec, index) => (
                   <Badge key={index} variant="outline" className="text-sm px-3 py-1">
                     {spec}
                   </Badge>
                 ))}
               </div>
             </CardContent>
-          </Card>
+          </Card> */}
         </div>
 
         {/* Sidebar */}
@@ -210,22 +226,22 @@ export default function DiseaseDetail() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-center p-3 bg-background rounded-lg">
-                <div className="text-lg font-bold text-primary">{disease.couverture}</div>
+                <div className="text-lg font-bold text-primary">{disease?.coverage_type}</div>
                 <p className="text-xs text-muted-foreground">Type de couverture</p>
               </div>
-              <div className="text-center p-3 bg-background rounded-lg">
-                <div className="text-lg font-bold text-green-600">{disease.remboursement}</div>
+              {/* <div className="text-center p-3 bg-background rounded-lg">
+                <div className="text-lg font-bold text-green-600">{disease?.remboursement}</div>
                 <p className="text-xs text-muted-foreground">Taux remboursement</p>
-              </div>
+              </div> */}
               <div className="text-center p-3 bg-background rounded-lg">
-                <div className="text-lg font-bold text-foreground">{disease.specialistes.length}</div>
-                <p className="text-xs text-muted-foreground">Spécialistes</p>
+                <div className="text-lg font-bold text-foreground">{disease?.coverage_limit} $</div>
+                <p className="text-xs text-muted-foreground">Plafond</p>
               </div>
             </CardContent>
           </Card>
 
           {/* Important Notice */}
-          <Card className="bg-gradient-secondary border-0 shadow-green">
+          {/* <Card className="bg-gradient-secondary border-0 shadow-green">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Clock className="w-5 h-5 text-amber-600" />
@@ -235,7 +251,7 @@ export default function DiseaseDetail() {
             <CardContent className="space-y-2 text-sm">
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
                 <p className="text-amber-800">
-                  <strong>Délai de carence:</strong> {disease.delaiCarence}
+                  <strong>Délai de carence:</strong> {disease?.delaiCarence}
                 </p>
                 <p className="text-amber-700 text-xs mt-1">
                   Aucun remboursement pendant cette période
@@ -243,14 +259,14 @@ export default function DiseaseDetail() {
               </div>
               <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
                 <p className="text-blue-800">
-                  <strong>Franchise:</strong> {disease.franchise}
+                  <strong>Franchise:</strong> {disease?.franchise}
                 </p>
                 <p className="text-blue-700 text-xs mt-1">
                   Montant restant à votre charge
                 </p>
               </div>
             </CardContent>
-          </Card>
+          </Card> */}
 
           {/* Actions */}
           <Card className="bg-gradient-secondary border-0 shadow-green">

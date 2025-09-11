@@ -296,7 +296,7 @@ export default function Leads() {
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {prospect?.gender==='F'&&'Femme'}
-                    {prospect?.gender==='H'&&'Homme'}
+                    {prospect?.gender==='M'&&'Homme'}
                     {prospect?.gender==='A'&&'Autre'}
                   </TableCell>
                   <TableCell>

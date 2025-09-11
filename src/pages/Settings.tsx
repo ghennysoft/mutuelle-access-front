@@ -24,8 +24,6 @@ import {
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import api from "@/lib/axios";
-import axios from "axios";
-import { apiURL } from "@/lib/variables";
 import { Link } from "react-router-dom";
 
 export default function Settings() {

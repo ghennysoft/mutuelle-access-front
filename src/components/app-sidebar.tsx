@@ -29,8 +29,8 @@ import {
 const mainItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Agents", url: "/agents", icon: Tags },
-  { title: "Clients", url: "/clients", icon: Users },
-  // { title: "Polices", url: "/policies", icon: Shield },
+  { title: "Clients", url: "/clients", icon: Shield },
+  { title: "Utilisateurs", url: "/users", icon: Users },
   { title: "Sinistres", url: "/claims", icon: AlertTriangle },
   { title: "Prospects", url: "/leads", icon: Phone },
   { title: "Agenda", url: "/schedule", icon: Calendar },
@@ -39,7 +39,7 @@ const mainItems = [
 const analyticsItems = [
   // { title: "Rapports", url: "/reports", icon: FileText },
   { title: "Ventes", url: "/sales", icon: DollarSign },
-  { title: "Analyses", url: "/analytics", icon: TrendingUp },
+  // { title: "Analyses", url: "/analytics", icon: TrendingUp },
 ];
 
 const partnerItems = [
@@ -76,9 +76,7 @@ export function AppSidebar() {
       <SidebarContent className="p-3">
         {/* Logo */}
         <div className={`flex items-center mb-6 ${collapsed ? "justify-center" : "px-3"}`}>
-          <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
-            <Shield className="w-5 h-5 text-primary-foreground" />
-          </div>
+          <img src="/logo.jpg" width={50} alt="logo MAS" />
           {!collapsed && (
             <div className="ml-3">
               <h1 className="text-lg font-bold text-foreground">MAS</h1>

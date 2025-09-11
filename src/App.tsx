@@ -24,8 +24,8 @@ import ClaimDetail from "./pages/ClaimDetail";
 import ClaimAdd from "./pages/ClaimAdd";
 import ClaimEdit from "./pages/ClaimEdit";
 import Leads from "./pages/Leads";
-import LeadDetail from "./pages/AgentDetail";
-import LeadAdd from "./pages/AgentAdd";
+import LeadAdd from "./pages/LeadAdd";
+import LeadDetail from "./pages/LeadDetail";
 import LeadEdit from "./pages/LeadEdit";
 import Reports from "./pages/Reports";
 import Sales from "./pages/Sales";
@@ -50,7 +50,10 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
-import AddUser from "./pages/AddUser";
+import UserAdd from "./pages/UserAdd";
+import Users from "./pages/Users";
+import UserDetail from "./pages/userDetail";
+import UserEdit from "./pages/UserEdit";
 
 const queryClient = new QueryClient();
 const token = localStorage.getItem('access')
@@ -80,7 +83,10 @@ const App = () => (
                   {/* App routes - with layout */}
                   <Route path="*" element={<Navigate to={'/'} />} />
                   <Route path="/" element={<Index />} />
-                  <Route path="/user/add" element={<AddUser />} />
+                  <Route path="/users/" element={<Users />} />
+                  <Route path="/users/add" element={<UserAdd />} />
+                  <Route path="/users/:id/edit" element={<UserEdit />} />
+                  <Route path="/users/:id" element={<UserDetail />} />
                   <Route path="/agents" element={<Agents />} />
                   <Route path="/agents/add" element={<AgentAdd />} />
                   <Route path="/agents/:id/edit" element={<AgentEdit />} />

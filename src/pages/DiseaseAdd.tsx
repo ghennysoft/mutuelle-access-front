@@ -1,28 +1,37 @@
 import { useNavigate } from "react-router-dom";
 import DiseaseForm from "@/components/forms/disease-form";
+import { useState } from "react";
+import api from "@/lib/axios";
+import { toast } from "sonner";
 
 interface DiseaseFormData {
-  nom: string;
-  categorie: string;
-  couverture: string;
-  plafond: string;
-  franchise: string;
-  delaiCarence: string;
-  remboursement: string;
-  specialistes: string[];
+  name: string;
   icon: string;
+  category: string;
   description: string;
+  coverage_type: string;
+  coverage_limit: string;
 }
 
 export default function DiseaseAdd() {
   const navigate = useNavigate();
+    const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (data: DiseaseFormData) => {
-    // Simuler l'ajout de la couverture maladie
-    console.log("Ajout couverture maladie:", data);
-    
-    // Rediriger vers la liste des maladies
-    navigate("/diseases");
+    setIsLoading(true)
+    console.log(data);
+    try {
+      // Simuler l'appel API
+      const resp = await api.post("hospitals/diseases/", data)
+      console.log({resp});
+      
+      // toast.success("Hôpital créé avec succès!")
+      navigate("/diseases")
+      setIsLoading(false)
+    } catch (error) {
+      console.log({error});
+      setIsLoading(false)
+    }
   };
 
   const handleCancel = () => {

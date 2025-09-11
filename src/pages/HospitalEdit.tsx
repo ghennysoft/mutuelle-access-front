@@ -1,40 +1,57 @@
 import { useParams, useNavigate } from "react-router-dom";
 import HospitalForm from "@/components/forms/hospital-form";
+import { useEffect, useState } from "react";
+import api from "@/lib/axios";
+import { toast } from "sonner";
 
 // Données d'exemple
-const hospitals = [
-  {
-    id: "HOP-001",
-    nom: "Hôpital Saint-Louis",
-    type: "CHU",
-    specialites: ["Cardiologie", "Neurologie", "Oncologie"],
-    adresse: "1 Avenue Claude Vellefaux, 75010 Paris",
-    telephone: "01 42 49 49 49",
-    email: "contact@hopital-saint-louis.fr",
-    conventionnement: "Complet",
-    litsDisponibles: 850,
-    urgences24h: true,
-    partenaireDePuis: "2020-01-15"
-  }
-];
+// const hospitals = [
+//   {
+//     id: "HOP-001",
+//     nom: "Hôpital Saint-Louis",
+//     type: "CHU",
+//     specialites: ["Cardiologie", "Neurologie", "Oncologie"],
+//     adresse: "1 Avenue Claude Vellefaux, 75010 Paris",
+//     telephone: "01 42 49 49 49",
+//     email: "contact@hopital-saint-louis.fr",
+//     conventionnement: "Complet",
+//     litsDisponibles: 850,
+//     urgences24h: true,
+//     partenaireDePuis: "2020-01-15"
+//   }
+// ];
 
 interface HospitalFormData {
-  nom: string;
+  name: string;
   type: string;
-  adresse: string;
-  telephone: string;
+  address: string;
+  speciality: string;
+  phone: string;
   email: string;
-  conventionnement: string;
-  litsDisponibles: number;
-  urgences24h: boolean;
-  specialites: string[];
+  contract_start_date: string;
+  contract_end_date: string;
 }
 
 export default function HospitalEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [hospital, setHospital] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
+  console.log(hospital);
+
+  useEffect(()=>{
+    const getHospital = async () => {
+      await api.get('hospitals/hospitals/'+id)
+      .then((res)=>{
+        setHospital(res?.data)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getHospital();
+  }, []); 
   
-  const hospital = hospitals.find(h => h.id === id);
 
   if (!hospital) {
     return (
@@ -48,11 +65,17 @@ export default function HospitalEdit() {
   }
 
   const handleSubmit = async (data: HospitalFormData) => {
-    // Simuler la modification de l'hôpital
-    console.log("Modification hôpital:", { id, ...data });
-    
-    // Rediriger vers les détails ou la liste
-    navigate(`/hospitals/${id}`);
+    try {
+      const resp = await api.post("hospitals/hospitals/"+id, data)
+      console.log({resp});
+      
+      toast.success("Hôpital modifié avec succès!")
+      navigate(`/hospitals/${id}`)
+      setIsLoading(false)
+    } catch (error) {
+      console.log({error});
+      setIsLoading(false)
+    }
   };
 
   const handleCancel = () => {

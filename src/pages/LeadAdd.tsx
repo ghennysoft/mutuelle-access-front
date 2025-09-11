@@ -3,6 +3,8 @@ import { useNavigate, Link } from "react-router-dom"
 import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ProspectForm } from "@/components/forms/lead-form"
+import { toast } from "sonner"
+import api from "@/lib/axios"
 
 export default function LeadAdd() {
   const navigate = useNavigate()
@@ -34,7 +36,7 @@ export default function LeadAdd() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-3xl font-bold">Nouveau lead</h1>
+          <h1 className="text-3xl font-bold">Nouveau Prospect</h1>
           <p className="text-muted-foreground">Ajouter un nouveau prospect dans le système</p>
         </div>
       </div>
