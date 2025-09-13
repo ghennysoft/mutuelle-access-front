@@ -103,7 +103,7 @@ export default function Users() {
           <p className="text-muted-foreground">Gérez votre portefeuille utilisateurs</p>
         </div>
         <Button 
-          onClick={() => navigate("/clients/add")}
+          onClick={() => navigate("/users/add")}
           className="bg-gradient-primary shadow-green hover:shadow-glow"
         >
           <Plus className="w-4 h-4 mr-2" />

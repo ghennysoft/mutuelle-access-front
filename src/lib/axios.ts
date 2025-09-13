@@ -36,12 +36,13 @@ api.interceptors.response.use(
       originalRequest._retry = true;
       
       try {
-        // const newToken = await refreshToken();
-        // localStorage.setItem('access', newToken);
-        // api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+        const newToken = await refreshToken();
+        localStorage.setItem('access', newToken);
+        api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
         
         return api(originalRequest);
       } catch (refreshError) {
+        localStorage.removeItem('user');
         localStorage.removeItem('access');
         localStorage.removeItem('refresh');
         window.location.href = '/login';

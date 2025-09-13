@@ -2,24 +2,26 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
+import api from "@/lib/axios"
+import { toast } from "sonner"
 
 interface ClientFormData {
   unique_id: string;
+  first_name: string;
+  last_name: string;
+  phone: string;
+  address: string;
   emergency_contact: string;
   emergency_relation: string;
   emergency_phone: string;
   pack_type: string;
-  registration_date: string;
   activation_date: string;
   expiration_date: string;
-  is_active: string;
-  agent: string;
+  agent_id: string;
 }
 
 interface ClientFormProps {
@@ -28,43 +30,49 @@ interface ClientFormProps {
 }
 
 export default function ClientForm({ initialData, isEdit = false }: ClientFormProps) {
-  const { toast } = useToast();
-  const navigate = useNavigate();
+  const navigate = useNavigate()
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<ClientFormData>({
+    mode: 'onBlur', // ou 'onChange'
     defaultValues: initialData || {
       unique_id: "",
+      first_name: "",
+      last_name: "",
+      phone: "",
+      address: "",
       emergency_contact: "",
       emergency_relation: "",
       emergency_phone: "",
       pack_type: "",
-      registration_date: "",
       activation_date: "",
       expiration_date: "",
-      is_active: "",
-      agent: "",
+      agent_id: "",
     }
   });
 
+  // Fonction de formatage de la date
+  const formatDate = (dateString) => {
+    if (!dateString) return null;
+    const date = new Date(dateString);
+    return date.toISOString();
+  };
+
   const onSubmit = async (data: ClientFormData) => {
-    setIsLoading(true);
+    setIsLoading(true)
     try {
-      // Simulation d'API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      data.unique_id = 'CL-'+Math.random().toString().slice(2,7)+new Date().getFullYear().toString().slice(2);
+      data.activation_date = formatDate(data.activation_date);
+      data.expiration_date = formatDate(data.expiration_date);
+      console.log({data});
+      const resp = await api.post('clients/clients/', data);
+      console.log({resp});
       
-      toast({
-        title: isEdit ? "Client modifié" : "Client ajouté",
-        description: `${data.first_name} ${data.last_name} a été ${isEdit ? "modifié" : "ajouté"} avec succès.`,
-      });
-      
-      navigate("/clients");
+      toast.success("Client créé avec succès!");
+      navigate("/settings")
     } catch (error) {
-      toast({
-        title: "Erreur",
-        description: "Une erreur est survenue lors de la sauvegarde.",
-        variant: "destructive",
-      });
+      toast.error("Une erreur est survenu!");
+      console.log(error);
     } finally {
       setIsLoading(false);
     }
@@ -97,21 +105,6 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
                     <FormItem>
                       <FormLabel>Prénom</FormLabel>
                       <FormControl>
-                        <Input placeholder="" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="prenom"
-                  rules={{ required: "Le prénom est requis" }}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Prénom</FormLabel>
-                      <FormControl>
                         <Input placeholder="Prénom" {...field} />
                       </FormControl>
                       <FormMessage />
@@ -121,19 +114,29 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
 
                 <FormField
                   control={form.control}
-                  name="email"
+                  name="last_name"
+                  rules={{ required: "Le nom est requis" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nom</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Nom" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="phone"
                   rules={{ 
-                    required: "L'email est requis",
-                    pattern: {
-                      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                      message: "Email invalide"
-                    }
+                    required: "Le numéro de téléphone est requis",
                   }}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel>Numéro de téléphone</FormLabel>
                       <FormControl>
-                        <Input type="email" placeholder="email@exemple.com" {...field} />
+                        <Input placeholder="+243 000 000 000" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -142,13 +145,13 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
 
                 <FormField
                   control={form.control}
-                  name="telephone"
-                  rules={{ required: "Le téléphone est requis" }}
+                  name="address"
+                  rules={{ required: "L'adresse' est requise" }}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Téléphone</FormLabel>
+                      <FormLabel>Adresse</FormLabel>
                       <FormControl>
-                        <Input placeholder="06 12 34 56 78" {...field} />
+                        <Input placeholder="Votre adresse" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -157,11 +160,93 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
 
                 <FormField
                   control={form.control}
-                  name="dateNaissance"
-                  rules={{ required: "La date de naissance est requise" }}
+                  name="emergency_contact"
+                  rules={{ required: "Le contact d'urgence est requise" }}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Date de naissance</FormLabel>
+                      <FormLabel>Contact d'urgence</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="emergency_phone"
+                  rules={{ required: "Le numéro de téléphone d'urgence est requise" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Numéro de téléphone d'urgence</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="emergency_relation"
+                  rules={{ required: "Le type de rélation d'urgence est requise" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Type de rélation d'urgence</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="agent_id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Code agent</FormLabel> 
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="pack_type"
+                  rules={{ required: "Le pack d'abonnement est requis" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Pack d'abonnement</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Sélectionner un type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="A">Basique</SelectItem>
+                          <SelectItem value="B">Premium</SelectItem>
+                          <SelectItem value="C">VIP</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="activation_date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date d'activation</FormLabel> 
                       <FormControl>
                         <Input type="date" {...field} />
                       </FormControl>
@@ -172,57 +257,18 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
 
                 <FormField
                   control={form.control}
-                  name="typeClient"
-                  rules={{ required: "Le type de client est requis" }}
+                  name="expiration_date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Type de client</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner un type" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="particulier">Particulier</SelectItem>
-                          <SelectItem value="professionnel">Professionnel</SelectItem>
-                          <SelectItem value="entreprise">Entreprise</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <FormLabel>Date d'expiration</FormLabel> 
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
-
-              <FormField
-                control={form.control}
-                name="adresse"
-                rules={{ required: "L'adresse est requise" }}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Adresse complète</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Adresse complète" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="notes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Notes (optionnel)</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Notes sur le client" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
 
               <div className="flex gap-4 pt-4">
                 <Button 
@@ -234,7 +280,7 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
                 </Button>
                 <Button 
                   type="button" 
-                  variant="outline" 
+                  variant="outline"
                   onClick={() => navigate("/clients")}
                   className="border-primary/20 hover:bg-primary/5"
                 >

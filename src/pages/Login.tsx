@@ -6,16 +6,15 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Link, useNavigate } from "react-router-dom"
 import { Eye, EyeOff } from "lucide-react"
 import { useState, useEffect } from "react"
-import { useToast } from "@/hooks/use-toast"
 import axios from "axios"
 import { apiURL } from "@/lib/variables"
+import { toast } from "sonner"
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
-  const { toast } = useToast()
   const navigate = useNavigate()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -28,18 +27,10 @@ export default function Login() {
       localStorage.setItem('access', resp?.data?.access);
       localStorage.setItem('refresh', resp?.data?.refresh);
       location.href='/'
-      toast({
-      title: "Connexion réussie",
-      description: "Vous êtes connecté avec succès",
-        variant: "destructive",
-      })
+      toast.success("Vous êtes connecté avec succès")
     } catch (error) {
       console.log({error});
-      toast({
-      title: "Erreur",
-      description: "Une erreur inattendue s'est produite",
-        variant: "destructive",
-      })
+      toast("Une erreur inattendue s'est produite")
     } finally {
       setLoading(false)
     }

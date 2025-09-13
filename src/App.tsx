@@ -52,7 +52,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import UserAdd from "./pages/UserAdd";
 import Users from "./pages/Users";
-import UserDetail from "./pages/userDetail";
+import UserDetail from "./pages/UserDetail";
 import UserEdit from "./pages/UserEdit";
 
 const queryClient = new QueryClient();

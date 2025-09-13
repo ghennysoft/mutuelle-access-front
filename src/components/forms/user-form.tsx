@@ -6,6 +6,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useEffect } from "react"
 
 const formSchema = z.object({
   first_name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
@@ -15,9 +16,18 @@ const formSchema = z.object({
   gender: z.string().min(1, "Le genre est requis"),
   address: z.string().min(1, "L'adresse est requise"),
   date_of_birth: z.string().min(1, "La date de naissance est requise"),
-  password: z.string().min(1, "Le mot de passe est requis"),
-  confirmPassword: z.string().min(1, "La confirmation du mot de passe est requise"),
-})
+  password: z.string().optional(),
+  confirmPassword: z.string().optional(),
+}).refine((data) => {
+  // Valider que si un mot de passe est fourni, il doit être confirmé
+  if (data.password || data.confirmPassword) {
+    return data.password === data.confirmPassword;
+  }
+  return true;
+}, {
+  message: "Les mots de passe ne correspondent pas",
+  path: ["confirmPassword"],
+});
 
 interface UserFormProps {
   initialData?: any
@@ -41,6 +51,14 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
       confirmPassword: "",
     },
   })
+
+  // Réinitialise le formulaire quand initialData change
+  useEffect(() => {
+    if (initialData) {
+      form.reset(initialData);
+    }
+  }, [initialData, form]);
+
 
   return (
     <Card>
@@ -123,7 +141,7 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
                     <FormMessage />
                   </FormItem>
                 )}
-              />
+              />*
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -163,7 +181,7 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {!initialData && <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="password"
@@ -182,7 +200,7 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
                 name="confirmPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Confirmer le mot de passe</FormLabel>
+                    <FormLabel>Confirmation mot de passe</FormLabel>
                     <FormControl>
                       <Input type="password" placeholder="" {...field} />
                     </FormControl>
@@ -190,7 +208,7 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
                   </FormItem>
                 )}
               />
-            </div>
+            </div>}
 
             <Button type="submit" disabled={isLoading} className="w-full">
               {isLoading ? "Enregistrement..." : initialData ? "Mettre à jour" : "Enregistrer l'utilisateur"}
