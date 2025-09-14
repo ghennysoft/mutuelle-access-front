@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import api from "@/lib/axios";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -27,37 +28,37 @@ const getStatusColor = (status: string) => {
 
 export default function Agents() { 
   const [searchTerm, setSearchTerm] = useState("");
-  const [prospects, setProspects] = useState([]);
-  console.log(prospects);
+  const [agents, setAgents] = useState([]);
+  console.log(agents);
 
   useEffect(()=>{
-    const getProspects = async () => {
-      await api.get('prospects/prospects/')
+    const getAgent = async () => {
+      await api.get('agents/agents/')
       .then((res)=>{
-        setProspects(res?.data?.results)
+        setAgents(res?.data?.results)
       })
       .catch((err)=>{
         console.log(err)
       })
     }
-    getProspects();
+    getAgent();
   }, []); 
 
-  const filteredProspects = prospects?.filter(prospect =>
-    prospect?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-    prospect?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-    prospect?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-    prospect?.status?.toLowerCase()?.includes(searchTerm?.toLowerCase())
+  const filteredAgent = agents?.filter(agent =>
+    agent?.user_details?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    agent?.user_details?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    agent?.user_details?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
+    // agent?.status?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
-  console.log(filteredProspects)
+  console.log(filteredAgent)
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Gestion des prospects</h1>
-          <p className="text-muted-foreground">Suivez et convertissez vos prospects en clients</p>
+          <h1 className="text-3xl font-bold text-foreground">Gestion des agents</h1>
+          <p className="text-muted-foreground">Suivez et convertissez vos agent en clients</p>
         </div>
         <Link to="/agents/add">
           <Button className="bg-gradient-primary shadow-green hover:shadow-glow">
@@ -96,7 +97,7 @@ export default function Agents() {
               <TrendingUp className="w-5 h-5 text-primary" />
               <div>
                 <div className="text-2xl font-bold text-primary">{leads.length}</div>
-                <p className="text-sm text-muted-foreground">Total prospects</p>
+                <p className="text-sm text-muted-foreground">Total Agent</p>
               </div>
             </div>
           </CardContent>
@@ -158,40 +159,36 @@ export default function Agents() {
       {/* Leads Table */}
       <Card className="bg-gradient-secondary border-0 shadow-green">
         <CardHeader>
-          <CardTitle className="text-foreground">Liste des prospects</CardTitle>
+          <CardTitle className="text-foreground">Liste des agents</CardTitle>
           <CardDescription className="text-muted-foreground">
-            {filteredProspects?.length} prospect(s) trouvé(s)
+            {filteredAgent?.length} prospect(s) trouvé(s)
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Prospect</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>Genre</TableHead>
-                <TableHead>Occupation</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead>Statut</TableHead>
                 <TableHead>Agent</TableHead>
+                <TableHead>Contact</TableHead>
+                <TableHead>Code agent</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredProspects?.map((prospect) => (
-                <TableRow key={prospect?.id} className="hover:bg-accent/50">
+              {filteredAgent?.map((agent) => (
+                <TableRow key={agent?.id} className="hover:bg-accent/50">
                   <TableCell>
                     <div className="flex items-center space-x-3">
-                      {/* <Avatar className="w-10 h-10">
-                        <AvatarImage src={`/placeholder-avatar-${prospect?.id}.jpg`} />
+                      <Avatar className="w-10 h-10">
+                        <AvatarImage src={`/placeholder-avatar-${agent?.id}.jpg`} />
                         <AvatarFallback className="bg-gradient-primary text-primary-foreground">
-                          {prospect?.first_name?.slice(0,1)}{prospect?.last_name?.slice(0,1)}
+                          {agent?.user_details?.first_name?.slice(0,1)}{agent?.user_details?.last_name?.slice(0,1)}
                         </AvatarFallback>
-                      </Avatar> */}
+                      </Avatar>
                       <div>
-                        <div className="font-medium text-foreground">{prospect?.first_name}&nbsp;{prospect?.last_name}</div>
+                        <div className="font-medium text-foreground">{agent?.user_details?.first_name}&nbsp;{agent?.user_details?.last_name}</div>
                         <small className="text-muted-foreground">
-                          Le&nbsp;{new Date(prospect?.created_at).toLocaleDateString('fr-FR')}
+                          Le&nbsp;{new Date(agent?.created_at).toLocaleDateString('fr-FR')}
                         </small>
                       </div>
                     </div>
@@ -200,48 +197,23 @@ export default function Agents() {
                     <div className="space-y-1">
                       <div className="flex items-center text-sm">
                         <Mail className="w-4 h-4 mr-2 text-muted-foreground" />
-                        {prospect?.email}
+                        {agent?.user_details?.email}
                       </div>
                       <div className="flex items-center text-sm">
                         <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
-                        {prospect?.phone}
+                        {agent?.user_details?.phone}
                       </div>
                     </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {prospect?.gender==='F'&&'Femme'}
-                    {prospect?.gender==='H'&&'Homme'}
-                    {prospect?.gender==='A'&&'Autre'}
-                  </TableCell>
-                  <TableCell>
-                    {prospect?.occupation}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center space-x-2">
-                      {prospect?.source==='web'&&'Site web'}
-                      {prospect?.source==='pub'&&'Publicité'}
-                      {prospect?.source==='social'&&'Réseau sociaux'}
-                      {prospect?.source==='activity'&&'Activité'}
-                      {prospect?.source==='friend'&&"Quelqu'un"}
-                      {prospect?.source==='other'&&'Autre'}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={getStatusColor(prospect?.status)}>
-                      {prospect?.status==='PO'&&'Promesse officielle'}
-                      {prospect?.status==='PNO'&&'Promesse non officielle'}
-                      {prospect?.status==='PN'&&'Promesse non interessé'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {prospect?.agent ? prospect?.agent : '-----'}
+                    {agent?.agent_id}
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="sm" className="hover:bg-primary/5">
+                      {/* <Button variant="outline" size="sm" className="hover:bg-primary/5">
                         <Phone className="w-4 h-4" />
-                      </Button>
-                      <Link to={`/leads/${prospect?.id}`}>
+                      </Button> */}
+                      <Link to={`/agents/${agent?.id}`}>
                         <Button variant="outline" size="sm" className="hover:bg-primary/5">
                           Voir
                         </Button>

@@ -47,44 +47,44 @@ const getScoreColor = (score: number) => {
   return "text-red-600"
 }
 
-export default function LeadDetail() {
+export default function AgentDetail() {
   const { id } = useParams()
-  const [prospect, setProspect] = useState([]);
+  const [agent, setAgent] = useState([]);
 
   useEffect(()=>{
-    const getProspect = async () => {
-      await api.get('prospects/prospects/'+id)
+    const getAgent = async () => {
+      await api.get('agents/agents/'+id)
       .then((res)=>{
-        setProspect(res?.data)
+        setAgent(res?.data)
       })
       .catch((err)=>{
         console.log(err)
       })
     }
-    getProspect();
+    getAgent();
   }, []); 
 
   return (
     <div className="container mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link to="/leads">
+          <Link to="/agents">
             <Button variant="outline" size="sm">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Retour
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold">{prospect?.first_name} {prospect?.last_name}</h1>
-            {/* <p className="text-muted-foreground">Prospect {prospect?.id}</p> */}
+            <h1 className="text-3xl font-bold">{agent?.user_details?.first_name} {agent?.user_details?.last_name}</h1>
+            {/* <p className="text-muted-foreground">Prospect {agent?.user_details?.id}</p> */}
           </div>
         </div>
-        <Link to={`/leads/${id}/edit`}>
+        {/* <Link to={`/agents/${id}/edit`}>
           <Button>
             <Edit className="w-4 h-4 mr-2" />
             Modifier
           </Button>
-        </Link>
+        </Link> */}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -96,54 +96,35 @@ export default function LeadDetail() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Genre</label>
-                  <p className="font-medium flex items-center gap-2">
-                    {prospect?.gender==='F'&&'Femme'}
-                    {prospect?.gender==='H'&&'Homme'}
-                    {prospect?.gender==='A'&&'Autre'}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Occupation</label>
+                  <label className="text-sm font-medium text-muted-foreground">Code agent</label>
                   <p className="font-medium">
-                    {prospect?.occupation}
-                  </p>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Source</label>
-                  <p className="font-medium">
-                    {prospect?.source==='web'&&'Site web'}
-                    {prospect?.source==='pub'&&'Publicité'}
-                    {prospect?.source==='social'&&'Réseau sociaux'}
-                    {prospect?.source==='activity'&&'Activité'}
-                    {prospect?.source==='friend'&&"Quelqu'un"}
-                    {prospect?.source==='other'&&'Autre'}
+                    {agent?.agent_id}
                   </p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Date de création</label>
                   <p className="font-medium flex items-center gap-2">
                     <Calendar className="w-4 h-4" />
-                    {new Date(prospect?.created_at).toLocaleDateString('fr-FR')}
+                    {new Date(agent?.created_at).toLocaleDateString('fr-FR')}
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">Genre</label>
+                  <p className="font-medium flex items-center gap-2">
+                    {agent?.user_details?.gender==='F'&&'Femme'}
+                    {agent?.user_details?.gender==='H'&&'Homme'}
+                    {agent?.user_details?.gender==='A'&&'Autre'}
                   </p>
                 </div>
               </div>
               <div className="flex gap-4">
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Statut</label>
-                  <div className="mt-1">
-                    <Badge className={getStatusColor(prospect?.status)}>
-                      {prospect?.status}
-                    </Badge>
-                  </div>
-                </div>
                 {/* <div>
                   <label className="text-sm font-medium text-muted-foreground">Score</label>
                   <div className="mt-1">
                     <span className={`font-bold ${getScoreColor(prospect?.score)}`}>
-                      {prospect?.score}/100
+                      {agent?.user_details?.score}/100
                     </span>
                   </div>
                 </div> */}
@@ -156,7 +137,7 @@ export default function LeadDetail() {
               <CardTitle>Notes</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm leading-relaxed">{prospect?.notes}</p>
+              <p className="text-sm leading-relaxed">{agent?.user_details?.notes}</p>
             </CardContent>
           </Card> */}
 
@@ -166,7 +147,7 @@ export default function LeadDetail() {
             </CardHeader>
             <CardContent>
               {/* <div className="space-y-4">
-                {prospect?.activities.map((activity, index) => (
+                {agent?.user_details?.activities.map((activity, index) => (
                   <div key={index} className="flex items-start gap-3 p-3 border rounded-lg">
                     <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                       {activity.type === "Appel" && <Phone className="w-4 h-4" />}
@@ -196,20 +177,20 @@ export default function LeadDetail() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <h4 className="font-medium">{prospect?.first_name} {prospect?.last_name}</h4>
+                <h4 className="font-medium">{agent?.user_details?.first_name} {agent?.user_details?.last_name}</h4>
                 <div className="space-y-2 mt-2">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Mail className="w-4 h-4" />
-                    {prospect?.email}
+                    {agent?.user_details?.email}
                   </div>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Phone className="w-4 h-4" />
-                    {prospect?.phone}
+                    {agent?.user_details?.phone}
                   </div>
-                  {/* {prospect?.company && (
+                  {/* {agent?.user_details?.company && (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Building className="w-4 h-4" />
-                      {prospect?.company}
+                      {agent?.user_details?.company}
                     </div>
                   )} */}
                 </div>
@@ -235,9 +216,9 @@ export default function LeadDetail() {
             <CardContent className="space-y-4">
               <div className="text-center">
                 <div className={`text-3xl font-bold ${getScoreColor(prospect?.score)}`}>
-                  {prospect?.score}/100
+                  {agent?.user_details?.score}/100
                 </div>
-                <Progress value={prospect?.score} className="mt-2" />
+                <Progress value={agent?.user_details?.score} className="mt-2" />
               </div>
               <div className="text-sm text-muted-foreground">
                 <p>Score basé sur :</p>

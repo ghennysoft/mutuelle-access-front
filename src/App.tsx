@@ -89,7 +89,7 @@ const App = () => (
                   <Route path="/users/:id" element={<UserDetail />} />
                   <Route path="/agents" element={<Agents />} />
                   <Route path="/agents/add" element={<AgentAdd />} />
-                  <Route path="/agents/:id/edit" element={<AgentEdit />} />
+                  {/* <Route path="/agents/:id/edit" element={<AgentEdit />} /> */}
                   <Route path="/agents/:id" element={<AgentDetail />} />
                   <Route path="/clients" element={<Clients />} />
                   <Route path="/clients/add" element={<ClientAdd />} />

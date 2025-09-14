@@ -141,7 +141,7 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
                     <FormMessage />
                   </FormItem>
                 )}
-              />*
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

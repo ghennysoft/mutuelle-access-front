@@ -17,7 +17,7 @@ export default function UserAdd() {
       console.log({resp});
       
       toast.success("Utilisateur créé avec succès!");
-      navigate("/settings")
+      navigate("/users")
       setIsLoading(false)
     } catch (error) {
       toast.success("Une erreur est survenu!");
