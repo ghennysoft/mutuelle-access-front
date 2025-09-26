@@ -10,6 +10,15 @@ import { Heart, Brain, Eye, Bone, Activity, Stethoscope } from "lucide-react";
 import { toast } from "sonner";
 
 
+interface DiseaseFormData {
+  name: string;
+  icon: string;
+  coverage_type: string;
+  coverage_limit: number;
+  category: string;
+  description: string;
+}
+
 interface DiseaseFormProps {
   initialData?: Partial<DiseaseFormData>;
   onSubmit: (data: DiseaseFormData) => void;
@@ -39,7 +48,7 @@ export default function DiseaseForm({ initialData, onSubmit, onCancel, isEditing
       category: initialData?.category || "",
       description: initialData?.description || "",
       coverage_type: initialData?.coverage_type || "",
-      coverage_limit: initialData?.coverage_limit || "",
+      coverage_limit: initialData?.coverage_limit || null,
     }
   });
 
@@ -118,7 +127,7 @@ export default function DiseaseForm({ initialData, onSubmit, onCancel, isEditing
                 <Label htmlFor="coverage_limit">Plafond ($)</Label>
                 <Input
                   id="coverage_limit"
-                  placeholder="ex: 300$"
+                  placeholder="ex: 300"
                   {...register("coverage_limit", { required: "Le coverage_limit est requis" })}
                 />
                 {errors.coverage_limit && (

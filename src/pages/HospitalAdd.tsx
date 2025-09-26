@@ -21,7 +21,6 @@ export default function HospitalAdd() {
 
   const handleSubmit = async (data: HospitalFormData) => {
     setIsLoading(true)
-    console.log(data);
     try {
       // Simuler l'appel API
       const resp = await api.post("hospitals/hospitals/", data)

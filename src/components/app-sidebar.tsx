@@ -38,7 +38,7 @@ const mainItems = [
 
 const analyticsItems = [
   // { title: "Rapports", url: "/reports", icon: FileText },
-  { title: "Ventes", url: "/sales", icon: DollarSign },
+  { title: "Paiements", url: "/sales", icon: DollarSign },
   // { title: "Analyses", url: "/analytics", icon: TrendingUp },
 ];
 
@@ -113,7 +113,7 @@ export function AppSidebar() {
         {/* Analytics */}
         <SidebarGroup>
           <SidebarGroupLabel className={collapsed ? "sr-only" : "text-muted-foreground text-xs font-medium mb-2"}>
-            Analyses
+            Ventes
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="space-y-1">

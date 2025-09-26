@@ -62,7 +62,6 @@ export default function UserDetail() {
   const navigate = useNavigate();
   const { id } = useParams();
   const [user, setUser] = useState([]);
-  console.log(user);
 
   useEffect(()=>{
     const getUser = async () => {

@@ -2,38 +2,18 @@ import { useParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Heart, Brain, Eye, Bone, Activity, Stethoscope, Euro, Clock, Users } from "lucide-react";
+import { ArrowLeft, Heart, Brain, Eye, Bone, Activity, Stethoscope, Euro, Clock, Users, DollarSignIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import api from "@/lib/axios";
 
-const diseases = [
-  {
-    id: "MAL-001",
-    nom: "Maladies cardiovasculaires",
-    categorie: "Cardiologie",
-    couverture: "Complète",
-    plafond: "100,000€",
-    franchise: "200€",
-    delaiCarence: "6 mois",
-    remboursement: "100%",
-    specialistes: ["Cardiologue", "Chirurgien cardiaque"],
-    icon: "Heart",
-    description: "Infarctus, AVC, insuffisance cardiaque, arythmies"
-  },
-  {
-    id: "MAL-002",
-    nom: "Cancer et tumeurs",
-    categorie: "Oncologie",
-    couverture: "Complète",
-    plafond: "200,000€",
-    franchise: "0€",
-    delaiCarence: "12 mois",
-    remboursement: "100%",
-    specialistes: ["Oncologue", "Chirurgien", "Radiothérapeute"],
-    icon: "Activity",
-    description: "Tous types de cancers, chimiothérapie, radiothérapie"
-  }
-];
+interface DiseaseData {
+  name: string;
+  icon: string;
+  coverage_type: string;
+  coverage_limit: number;
+  category: string;
+  description: string;
+}
 
 const getCouvertureColor = (type: string) => {
   switch (type) {
@@ -67,8 +47,7 @@ const getIcon = (iconName: string) => {
 
 export default function DiseaseDetail() {
   const { id } = useParams();
-  const [disease, setDisease] = useState([]);
-  console.log(disease);
+  const [disease, setDisease] = useState<DiseaseData>();
 
   useEffect(()=>{
     const getDisease = async () => {
@@ -121,9 +100,9 @@ export default function DiseaseDetail() {
           <Link to={`/diseases/${id}/edit`}>
             <Button variant="outline">Modifier</Button>
           </Link>
-          <Button className="bg-gradient-primary shadow-green hover:shadow-glow">
+          {/* <Button className="bg-gradient-primary shadow-green hover:shadow-glow">
             Demander un devis
-          </Button>
+          </Button> */}
         </div>
       </div>
 
@@ -157,19 +136,19 @@ export default function DiseaseDetail() {
           <Card className="bg-gradient-secondary border-0 shadow-green">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <Euro className="w-5 h-5 text-primary" />
+                <DollarSignIcon className="w-5 h-5 text-primary" />
                 <span>Détails financiers</span>
               </CardTitle>
-              <CardDescription>Conditions de remboursement et plafonds</CardDescription>
+              <CardDescription>Plafond des frais d'intervention</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div className="p-4 bg-background rounded-lg border">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Plafond de remboursement</span>
-                      <span className="text-2xl font-bold text-primary">{disease?.coverage_limit} $</span>
-                    </div>
+                    {/* <div className="flex items-center justify-between"> */}
+                      <span className="text-2xl font-bold text-primary">{disease?.coverage_limit}&nbsp;$</span>
+                      {/* <span className="text-muted-foreground">Plafond de paiement</span> */}
+                    {/* </div> */}
                   </div>
                   {/* <div className="p-4 bg-background rounded-lg border">
                     <div className="flex items-center justify-between">
@@ -269,7 +248,7 @@ export default function DiseaseDetail() {
           </Card> */}
 
           {/* Actions */}
-          <Card className="bg-gradient-secondary border-0 shadow-green">
+          {/* <Card className="bg-gradient-secondary border-0 shadow-green">
             <CardHeader>
               <CardTitle>Actions</CardTitle>
             </CardHeader>
@@ -284,7 +263,7 @@ export default function DiseaseDetail() {
                 Documentation PDF
               </Button>
             </CardContent>
-          </Card>
+          </Card> */}
         </div>
       </div>
     </div>

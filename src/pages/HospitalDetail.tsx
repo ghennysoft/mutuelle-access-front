@@ -58,7 +58,6 @@ const getTypeColor = (type: string) => {
 export default function HospitalDetail() {
   const { id } = useParams();
   const [hospital, setHospital] = useState([]);
-  console.log(hospital);
 
   useEffect(()=>{
     const getHospital = async () => {
@@ -245,7 +244,7 @@ export default function HospitalDetail() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <p className="text-sm text-muted-foreground">Début du partenariat</p>
+                <p className="text-sm text-muted-foreground">Début du contrat</p>
                 <p className="font-semibold text-foreground">
                   {new Date(hospital?.contract_start_date).toLocaleDateString('fr-FR', {
                     year: 'numeric',
@@ -255,7 +254,7 @@ export default function HospitalDetail() {
                 </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Durée</p>
+                <p className="text-sm text-muted-foreground">Fin du contrat</p>
                 <p className="font-semibold text-foreground">
                   {/* {Math.floor((new Date().getTime() - new Date(hospital?.contract_start_date).getTime()) / (1000 * 60 * 60 * 24 * 365))} années */}
                   {new Date(hospital?.contract_end_date).toLocaleDateString('fr-FR', {

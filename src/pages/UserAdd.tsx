@@ -13,9 +13,7 @@ export default function UserAdd() {
   const handleSubmit = async (data: any) => {
     setIsLoading(true)
     try {
-      const resp = await api.post('auth/register/', data);
-      console.log({resp});
-      
+      await api.post('auth/register/', data);
       toast.success("Utilisateur créé avec succès!");
       navigate("/users")
       setIsLoading(false)

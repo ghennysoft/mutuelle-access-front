@@ -29,7 +29,6 @@ const getStatusColor = (status: string) => {
 export default function Agents() { 
   const [searchTerm, setSearchTerm] = useState("");
   const [agents, setAgents] = useState([]);
-  console.log(agents);
 
   useEffect(()=>{
     const getAgent = async () => {
@@ -50,7 +49,6 @@ export default function Agents() {
     agent?.user_details?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
     // agent?.status?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
-  console.log(filteredAgent)
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">

@@ -114,7 +114,6 @@ const getInterestColor = (interest: string) => {
 export default function Leads() { 
   const [searchTerm, setSearchTerm] = useState("");
   const [prospects, setProspects] = useState([]);
-  console.log(prospects);
 
   useEffect(()=>{
     const getProspects = async () => {
@@ -135,7 +134,6 @@ export default function Leads() {
     prospect?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
     prospect?.status?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
-  console.log(filteredProspects)
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -324,9 +322,9 @@ export default function Leads() {
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="sm" className="hover:bg-primary/5">
+                      {/* <Button variant="outline" size="sm" className="hover:bg-primary/5">
                         <Phone className="w-4 h-4" />
-                      </Button>
+                      </Button> */}
                       <Link to={`/leads/${prospect?.id}`}>
                         <Button variant="outline" size="sm" className="hover:bg-primary/5">
                           Voir

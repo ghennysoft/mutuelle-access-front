@@ -35,9 +35,8 @@ interface HospitalFormData {
 export default function HospitalEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [hospital, setHospital] = useState({});
+  const [hospital, setHospital] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-  console.log(hospital);
 
   useEffect(()=>{
     const getHospital = async () => {
@@ -52,23 +51,22 @@ export default function HospitalEdit() {
     getHospital();
   }, []); 
   
+  if (!hospital) return <div>Chargement...</div>;
 
-  if (!hospital) {
-    return (
-      <div className="p-6 text-center">
-        <h1 className="text-2xl font-bold text-foreground mb-4">Hôpital non trouvé</h1>
-        <button onClick={() => navigate("/hospitals")} className="text-primary hover:underline">
-          Retour à la liste
-        </button>
-      </div>
-    );
-  }
+  // if (!hospital) {
+  //   return (
+  //     <div className="p-6 text-center">
+  //       <h1 className="text-2xl font-bold text-foreground mb-4">Hôpital non trouvé</h1>
+  //       <button onClick={() => navigate("/hospitals")} className="text-primary hover:underline">
+  //         Retour à la liste
+  //       </button>
+  //     </div>
+  //   );
+  // }
 
   const handleSubmit = async (data: HospitalFormData) => {
     try {
-      const resp = await api.post("hospitals/hospitals/"+id, data)
-      console.log({resp});
-      
+      const resp = await api.put("hospitals/hospitals/"+id+'/', data)
       toast.success("Hôpital modifié avec succès!")
       navigate(`/hospitals/${id}`)
       setIsLoading(false)

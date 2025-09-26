@@ -1,59 +1,51 @@
 import { useParams, useNavigate } from "react-router-dom";
 import DiseaseForm from "@/components/forms/disease-form";
+import { useEffect, useState } from "react";
+import api from "@/lib/axios";
+import { toast } from "sonner";
 
-// Données d'exemple
-const diseases = [
-  {
-    id: "MAL-001",
-    nom: "Maladies cardiovasculaires",
-    categorie: "Cardiologie",
-    couverture: "Complète",
-    plafond: "100,000€",
-    franchise: "200€",
-    delaiCarence: "6 mois",
-    remboursement: "100%",
-    specialistes: ["Cardiologue", "Chirurgien cardiaque"],
-    icon: "Heart",
-    description: "Infarctus, AVC, insuffisance cardiaque, arythmies"
-  }
-];
 
 interface DiseaseFormData {
-  nom: string;
-  categorie: string;
-  couverture: string;
-  plafond: string;
-  franchise: string;
-  delaiCarence: string;
-  remboursement: string;
-  specialistes: string[];
+  name: string;
   icon: string;
+  coverage_type: string;
+  coverage_limit: number;
+  category: string;
   description: string;
 }
 
 export default function DiseaseEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
-  
-  const disease = diseases.find(d => d.id === id);
+  const [disease, setDisease] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  if (!disease) {
-    return (
-      <div className="p-6 text-center">
-        <h1 className="text-2xl font-bold text-foreground mb-4">Couverture non trouvée</h1>
-        <button onClick={() => navigate("/diseases")} className="text-primary hover:underline">
-          Retour à la liste
-        </button>
-      </div>
-    );
-  }
+  useEffect(()=>{
+    const getDisease = async () => {
+      await api.get('hospitals/diseases/'+id)
+      .then((res)=>{
+        setDisease(res?.data)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getDisease();
+  }, []); 
+  
+  if (!disease) return <div>Chargement...</div>;
 
   const handleSubmit = async (data: DiseaseFormData) => {
-    // Simuler la modification de la couverture
-    console.log("Modification couverture maladie:", { id, ...data });
-    
-    // Rediriger vers les détails ou la liste
-    navigate(`/diseases/${id}`);
+    try {
+      const resp = await api.put("hospitals/diseases/"+id+'/', data)
+      toast.success("Maladie couverte modifiée avec succès!")
+      navigate(`/diseases/${id}`)
+      setIsLoading(false)
+    } catch (error) {
+      console.log({error});
+      toast.success("Une erreur est survenu!")
+      setIsLoading(false)
+    }
   };
 
   const handleCancel = () => {

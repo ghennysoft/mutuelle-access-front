@@ -17,7 +17,7 @@ const formSchema = z.object({
   occupation: z.string().min(1, "L'occupation est requise"),
   source: z.string().min(1, "La source est requise"),
   status: z.string().min(1, "Le statut est requis"),
-  agent: z.string().optional(),
+  agent: z.string().nullable(),
 })
 
 interface ProspectFormProps {
@@ -27,7 +27,6 @@ interface ProspectFormProps {
 }
 
 export function ProspectForm({ initialData, onSubmit, isLoading }: ProspectFormProps) {
-    console.log(initialData);
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),

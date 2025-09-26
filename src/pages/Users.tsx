@@ -72,7 +72,6 @@ export default function Users() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [users, setUsers] = useState([]);
-  console.log(users);
   
   useEffect(()=>{
     const getUsers = async () => {
@@ -87,12 +86,11 @@ export default function Users() {
     getUsers();
   }, []);  
 
-  const filteredUsers = users?.filter(client =>
-    client?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-    client?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-    client?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
+  const filteredUsers = users?.filter(user =>
+    user?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    user?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    user?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
-  console.log(filteredUsers)
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -180,6 +178,7 @@ export default function Users() {
               <TableRow>
                 <TableHead>Noms</TableHead>
                 <TableHead>Contact</TableHead>
+                <TableHead>Genre</TableHead>
                 <TableHead>Date de naissance</TableHead>
                 <TableHead>Adresse</TableHead>
                 <TableHead>Rôle</TableHead>
@@ -215,11 +214,16 @@ export default function Users() {
                       </div>
                     </div>
                   </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {user?.gender==='F'&&'Femme'}
+                    {user?.gender==='M'&&'Homme'}
+                    {user?.gender==='A'&&'Autre'}
+                  </TableCell>
                   <TableCell>
                     {new Date(user?.created_at).toLocaleDateString()}
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center">
+                    <div className="flex items-center min-w-32">
                       <MapPin className="w-4 h-4 mr-2 text-muted-foreground" />
                       {user?.address}
                     </div>

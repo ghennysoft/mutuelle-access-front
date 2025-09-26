@@ -129,9 +129,7 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
                 <FormField
                   control={form.control}
                   name="phone"
-                  rules={{ 
-                    required: "Le numéro de téléphone est requis",
-                  }}
+                  rules={{ required: "Le numéro de téléphone est requis" }} 
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Numéro de téléphone</FormLabel>
@@ -231,9 +229,9 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="A">Basique</SelectItem>
-                          <SelectItem value="B">Premium</SelectItem>
-                          <SelectItem value="C">VIP</SelectItem>
+                          <SelectItem value="A">A - Basique</SelectItem>
+                          <SelectItem value="B">B - Premium</SelectItem>
+                          <SelectItem value="C">C - VIP</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />

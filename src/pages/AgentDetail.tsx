@@ -114,7 +114,7 @@ export default function AgentDetail() {
                   <label className="text-sm font-medium text-muted-foreground">Genre</label>
                   <p className="font-medium flex items-center gap-2">
                     {agent?.user_details?.gender==='F'&&'Femme'}
-                    {agent?.user_details?.gender==='H'&&'Homme'}
+                    {agent?.user_details?.gender==='M'&&'Homme'}
                     {agent?.user_details?.gender==='A'&&'Autre'}
                   </p>
                 </div>

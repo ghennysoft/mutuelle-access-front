@@ -77,7 +77,7 @@ export default function LeadDetail() {
                   <label className="text-sm font-medium text-muted-foreground">Genre</label>
                   <p className="font-medium flex items-center gap-2">
                     {prospect?.gender==='F'&&'Femme'}
-                    {prospect?.gender==='H'&&'Homme'}
+                    {prospect?.gender==='M'&&'Homme'}
                     {prospect?.gender==='A'&&'Autre'}
                   </p>
                 </div>

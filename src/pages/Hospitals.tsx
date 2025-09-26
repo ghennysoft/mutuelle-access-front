@@ -109,7 +109,6 @@ const getTypeColor = (type: string) => {
 export default function Hospitals() {
   const [searchTerm, setSearchTerm] = useState("");
   const [hospitals, setHospitals] = useState([]);
-  console.log(hospitals);
 
   useEffect(()=>{
     const getHospitals = async () => {

@@ -315,12 +315,12 @@ export default function Settings() {
                   Gérez les accès et permissions des utilisateurs
                 </CardDescription>
               </CardHeader>
-              <Link to="/user/add">
+              {/* <Link to="/user/add">
                 <Button className="bg-gradient-primary shadow-green hover:shadow-glow">
                   <Plus className="w-4 h-4 mr-2" />
                   Ajouter un utilisateur
                 </Button>
-              </Link>
+              </Link> */}
             </div>
             <CardContent>
               <div className="space-y-4">

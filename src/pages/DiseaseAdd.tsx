@@ -7,10 +7,10 @@ import { toast } from "sonner";
 interface DiseaseFormData {
   name: string;
   icon: string;
+  coverage_type: string;
+  coverage_limit: number;
   category: string;
   description: string;
-  coverage_type: string;
-  coverage_limit: string;
 }
 
 export default function DiseaseAdd() {
@@ -19,7 +19,6 @@ export default function DiseaseAdd() {
 
   const handleSubmit = async (data: DiseaseFormData) => {
     setIsLoading(true)
-    console.log(data);
     try {
       // Simuler l'appel API
       const resp = await api.post("hospitals/diseases/", data)
@@ -29,7 +28,6 @@ export default function DiseaseAdd() {
       navigate("/diseases")
       setIsLoading(false)
     } catch (error) {
-      console.log({error});
       setIsLoading(false)
     }
   };

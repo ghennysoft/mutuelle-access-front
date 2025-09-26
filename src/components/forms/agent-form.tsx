@@ -37,8 +37,6 @@ interface User {
 }
 
 export function AgentForm({ initialData, onSubmit, isLoading }: AgentFormProps) {
-  console.log(initialData);
-    
   const [searchTerm, setSearchTerm] = useState("")
   const [results, setResults] = useState<User[]>([])
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
@@ -92,9 +90,8 @@ export function AgentForm({ initialData, onSubmit, isLoading }: AgentFormProps) 
     setError(null)
     try {
       data.role='agent'
-      const resp2 = await api.post("agents/agents/", {user_id: data?.id, agent_id: agentId});
-      const resp1 = await api.put('auth/users/'+data?.id+'/', data);
-      console.log({resp1, resp2});
+      await api.post("agents/agents/", {user_id: data?.id, agent_id: agentId});
+      await api.put('auth/users/'+data?.id+'/', data);
       
       toast.success("Agent crée avec succès!");
       navigate("/agents")

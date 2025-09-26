@@ -10,7 +10,7 @@ export default function LeadEdit() {
   const navigate = useNavigate()
   const { id } = useParams()
   const [isLoading, setIsLoading] = useState(false)
-  const [prospect, setProspect] = useState([]);
+  const [prospect, setProspect] = useState(null);
 
   useEffect(()=>{
     const getProspect = async () => {
@@ -27,14 +27,19 @@ export default function LeadEdit() {
 
   const handleSubmit = async (data: any) => {
     setIsLoading(true)
-    
-    // Simuler l'appel API
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    toast.success("Lead mis à jour avec succès!")
-    navigate(`/leads/${id}`)
-    setIsLoading(false)
+    try {
+      await api.put('prospects/prospects/'+id+'/', data);    
+      toast.success("Prospect mis à jour avec succès!")
+      navigate(`/leads/${id}`)
+    } catch (error) {
+      toast.success("Une erreur est survenu!");
+      console.log({error});
+    } finally {
+      setIsLoading(false)
+    }
   }
+
+  if (!prospect) return <div>Chargement...</div>;
 
   return (
     <div className="container mx-auto p-6 max-w-4xl">

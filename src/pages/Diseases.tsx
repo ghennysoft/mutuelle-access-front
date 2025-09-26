@@ -132,7 +132,6 @@ const getIcon = (iconName: string) => {
 export default function Diseases() {
   const [searchTerm, setSearchTerm] = useState("");
   const [diseases, setDiseases] = useState([]);
-  console.log(diseases);
 
   useEffect(()=>{
     const getDiseases = async () => {

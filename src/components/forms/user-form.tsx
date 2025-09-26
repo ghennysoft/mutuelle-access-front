@@ -36,7 +36,6 @@ interface UserFormProps {
 }
 
 export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
-  console.log(initialData);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: initialData || {
@@ -63,9 +62,9 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{initialData ? "Modifier le prospect" : "Nouveau prospect"}</CardTitle>
+        <CardTitle>{initialData ? "Modifier l'utilisateur" : "Nouvel utilisateur"}</CardTitle>
         <CardDescription>
-          {initialData ? "Modifiez les informations du prospect" : "Ajoutez un nouveau prospect dans le système"}
+          {initialData ? "Modifiez les informations de l'utilisateur" : "Ajoutez un nouvel utilisateur dans le système"}
         </CardDescription>
       </CardHeader>
       <CardContent>

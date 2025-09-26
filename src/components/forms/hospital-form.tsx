@@ -74,7 +74,6 @@ export default function HospitalForm({ initialData, onSubmit, onCancel, isEditin
                 <Label htmlFor="name">Nom de l'établissement</Label>
                 <Input
                   id="name"
-                  value={initialData?.name}
                   placeholder="Nom de l'hôpital"
                   {...register("name", { required: "Le nom est requis" })}
                 />
@@ -85,7 +84,12 @@ export default function HospitalForm({ initialData, onSubmit, onCancel, isEditin
 
               <div className="space-y-2">
                 <Label htmlFor="type">Type d'établissement</Label>
-                <Select onValueChange={(value) => setValue("type", value)} defaultValue={initialData?.type}>
+                <Select 
+                  onValueChange={(value) => setValue("type", value)}
+                  defaultValue={initialData?.type}
+                  // required
+                  {...register("type", { required: "Le type est requis" })}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Sélectionner le type" />
                   </SelectTrigger>
@@ -103,7 +107,6 @@ export default function HospitalForm({ initialData, onSubmit, onCancel, isEditin
                 <Label htmlFor="speciality">Spécialité(s)</Label>
                 <Input
                   id="speciality"
-                  value={initialData?.speciality}
                   placeholder="Ex: Ophtamologie, Diabète, Aémie"
                   {...register("speciality", { required: "L'adresse est requis" })}
                 />
@@ -116,7 +119,6 @@ export default function HospitalForm({ initialData, onSubmit, onCancel, isEditin
                 <Label htmlFor="address">Adresse</Label>
                 <Input
                   id="address"
-                  value={initialData?.address}
                   placeholder="Adresse complète de l'établissement"
                   {...register("address", { required: "L'adresse est requis" })}
                 />
@@ -129,7 +131,6 @@ export default function HospitalForm({ initialData, onSubmit, onCancel, isEditin
                 <Label htmlFor="phone">Numéro de téléphone</Label>
                 <Input
                   id="phone"
-                  value={initialData?.phone}
                   placeholder="+243 000 000 000"
                   {...register("phone", { required: "Le téléphone est requis" })}
                 />
@@ -143,8 +144,7 @@ export default function HospitalForm({ initialData, onSubmit, onCancel, isEditin
                 <Input
                   id="email"
                   type="email"
-                  value={initialData?.email}
-                  placeholder="contact@hopital.fr"
+                  placeholder="hopital@gmail.com"
                   {...register("email", { 
                     required: "L'email est requis",
                     pattern: {
@@ -163,7 +163,6 @@ export default function HospitalForm({ initialData, onSubmit, onCancel, isEditin
                 <Input
                   id="contract_start_date"
                   type="date"
-                  value={initialData?.contract_start_date}
                   {...register("contract_start_date", { required: "La date est requise" })}
                 />
                 {errors.contract_start_date && (
@@ -176,7 +175,6 @@ export default function HospitalForm({ initialData, onSubmit, onCancel, isEditin
                 <Input
                   id="contract_end_date"
                   type="date"
-                  value={initialData?.contract_end_date}
                   {...register("contract_end_date", { required: "La date est requise" })}
                 />
                 {errors.contract_end_date && (
