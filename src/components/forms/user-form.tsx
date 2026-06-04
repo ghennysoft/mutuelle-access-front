@@ -6,7 +6,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { useEffect } from "react"
+import { useEffect, useRef, useState } from "react"
 
 const formSchema = z.object({
   first_name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
@@ -18,6 +18,8 @@ const formSchema = z.object({
   date_of_birth: z.string().min(1, "La date de naissance est requise"),
   password: z.string().optional(),
   confirmPassword: z.string().optional(),
+  // profile_picture: z.string().optional(),
+  // identity_card: z.string().optional(),
 }).refine((data) => {
   // Valider que si un mot de passe est fourni, il doit être confirmé
   if (data.password || data.confirmPassword) {
@@ -36,6 +38,10 @@ interface UserFormProps {
 }
 
 export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
+  const profileRef = useRef();
+  const identityRef = useRef();
+  const [profile, setProfile] = useState(null);
+  const [identity, setIdentity] = useState(null);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: initialData || {
@@ -48,6 +54,8 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
       date_of_birth: "",
       password: "",
       confirmPassword: "",
+      // profile_picture: null,
+      // identity_card: null,
     },
   })
 
@@ -207,6 +215,32 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
                   </FormItem>
                 )}
               />
+              {/* <FormField
+                control={form.control}
+                name="profile_picture"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Photo de profile</FormLabel>
+                    <FormControl>
+                      <Input type="file" {...field} onChange={e=>{field.name = e.target.files[0]}} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="identity_card"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Carte d'identité</FormLabel>
+                    <FormControl>
+                      <Input type="file" {...field} onChange={e=>{field.name = e.target.files[0]}}  />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              /> */}
             </div>}
 
             <Button type="submit" disabled={isLoading} className="w-full">

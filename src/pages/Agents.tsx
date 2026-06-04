@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Search, Plus, Phone, Mail, Filter } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Table,
   TableBody,
@@ -27,12 +27,14 @@ const getStatusColor = (status: string) => {
 };
 
 export default function Agents() { 
+  const navigate = useNavigate();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [agents, setAgents] = useState([]);
-
+  
   useEffect(()=>{
-    const getAgent = async () => {
-      await api.get('agents/agents/')
+    const getUsers = async () => {
+      await api.get('auth/users/')
       .then((res)=>{
         setAgents(res?.data?.results)
       })
@@ -40,14 +42,13 @@ export default function Agents() {
         console.log(err)
       })
     }
-    getAgent();
-  }, []); 
+    getUsers();
+  }, []);  
 
-  const filteredAgent = agents?.filter(agent =>
-    agent?.user_details?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-    agent?.user_details?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-    agent?.user_details?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
-    // agent?.status?.toLowerCase()?.includes(searchTerm?.toLowerCase())
+  const filteredAgent = agents?.filter(user =>
+    user?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    user?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    user?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
 
   return (
@@ -86,73 +87,6 @@ export default function Agents() {
           </div>
         </CardContent>
       </Card>
-
-      {/* Stats Cards */}
-      {/* <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
-              <div>
-                <div className="text-2xl font-bold text-primary">{leads.length}</div>
-                <p className="text-sm text-muted-foreground">Total Agent</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-2">
-              <Star className="w-5 h-5 text-red-600" />
-              <div>
-                <div className="text-2xl font-bold text-primary">
-                  {leads.filter(l => l.statut === "Très chaud").length}
-                </div>
-                <p className="text-sm text-muted-foreground">Très chauds</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-2">
-              <Star className="w-5 h-5 text-orange-600" />
-              <div>
-                <div className="text-2xl font-bold text-primary">
-                  {leads.filter(l => l.statut === "Chaud").length}
-                </div>
-                <p className="text-sm text-muted-foreground">Chauds</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-2">
-              <Star className="w-5 h-5 text-yellow-600" />
-              <div>
-                <div className="text-2xl font-bold text-primary">
-                  {leads.filter(l => l.statut === "Tiède").length}
-                </div>
-                <p className="text-sm text-muted-foreground">Tièdes</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
-              <div>
-                <div className="text-2xl font-bold text-primary">
-                  {Math.round(leads.reduce((sum, lead) => sum + lead.score, 0) / leads.length)}
-                </div>
-                <p className="text-sm text-muted-foreground">Score moyen</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div> */}
 
       {/* Leads Table */}
       <Card className="bg-gradient-secondary border-0 shadow-green">

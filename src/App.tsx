@@ -15,6 +15,8 @@ import Clients from "./pages/Clients";
 import ClientAdd from "./pages/ClientAdd";
 import ClientDetail from "./pages/ClientDetail";
 import ClientEdit from "./pages/ClientEdit";
+import Souscriptions from "./pages/Souscriptions";
+import SouscriptionDetail from "./pages/SouscriptionDetail";
 import Policies from "./pages/Policies";
 import PolicyAdd from "./pages/PolicyAdd";
 import PolicyDetail from "./pages/PolicyDetail";
@@ -30,6 +32,8 @@ import LeadEdit from "./pages/LeadEdit";
 import Reports from "./pages/Reports";
 import Sales from "./pages/Sales";
 import SaleDetail from "./pages/SaleDetail";
+import SaleAdd from "./pages/SaleAdd";
+import SaleEdit from "./pages/SaleEdit";
 import Invoice from "./pages/Invoice";
 import Schedule from "./pages/Schedule";
 import AppointmentDetail from "./pages/AppointentDetail";
@@ -69,8 +73,8 @@ const App = () => (
           <Route path="*" element={<Navigate to={'/login'} />} />
           <Route path="/login" element={<Login />} />
           {/* <Route path="/register" element={<Register />} /> */}
-          {/* <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} /> */}
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
         </Routes>}
 
         { token && <SidebarProvider>
@@ -78,7 +82,7 @@ const App = () => (
             <AppSidebar />
             <div className="flex-1 flex flex-col">
               <Header />
-              <main className="flex-1 overflow-auto">
+              <main className="flex-1 overflow-auto"> 
                 <Routes>
                   {/* App routes - with layout */}
                   <Route path="*" element={<Navigate to={'/'} />} />
@@ -95,6 +99,8 @@ const App = () => (
                   <Route path="/clients/add" element={<ClientAdd />} />
                   <Route path="/clients/:id" element={<ClientDetail />} />
                   <Route path="/clients/:id/edit" element={<ClientEdit />} />
+                  <Route path="/souscriptions" element={<Souscriptions />} />
+                  <Route path="/souscriptions/:id" element={<SouscriptionDetail />} />
                   <Route path="/policies" element={<Policies />} />
                   <Route path="/policies/add" element={<PolicyAdd />} />
                   <Route path="/policies/:id" element={<PolicyDetail />} />
@@ -109,7 +115,9 @@ const App = () => (
                   <Route path="/leads/:id/edit" element={<LeadEdit />} />
                   <Route path="/reports" element={<Reports />} />
                   <Route path="/sales" element={<Sales />} />
+                  <Route path="/sales/add" element={<SaleAdd />} />
                   <Route path="/sales/:id" element={<SaleDetail />} />
+                  <Route path="/sales/:id/edit" element={<SaleEdit />} />
                   <Route path="/invoice/:id" element={<Invoice />} />
                   <Route path="/schedule" element={<Schedule />} />
                   <Route path="/schedule/:id" element={<AppointmentDetail />} />

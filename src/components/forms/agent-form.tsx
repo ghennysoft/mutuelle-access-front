@@ -6,20 +6,32 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { useCallback, useEffect, useState } from "react"
-import api from "@/lib/axios"
-import { Mail, Phone, Search, User, X } from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
-import { Skeleton } from "../ui/skeleton"
-import { toast } from "sonner"
-import { useNavigate } from "react-router-dom"
-import { log } from "console"
+import { useEffect, useRef, useState } from "react"
 
 const formSchema = z.object({
-  user: z.string().min(1, "L'utilisateur est réquis"),
-  agent_id: z.string().min(7, "Le nom doit contenir 7 caractères").max(7, "Le nom doit contenir 7 caractères"),
-  is_active: z.string().optional(),
-})
+  first_name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
+  last_name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
+  role: z.string().min(1, "Le role est requis"),
+  agent_id: z.string().min(1, "L'agent id est requis"),
+  email: z.string().optional(),
+  phoneNumber: z.string().min(10, "Le numéro de téléphone doit contenir au moins 10 caractères"),
+  gender: z.string().min(1, "Le genre est requis"),
+  address: z.string().min(1, "L'adresse est requise"),
+  date_of_birth: z.string().min(1, "La date de naissance est requise"),
+  password: z.string().optional(),
+  confirmPassword: z.string().optional(),
+  // profile_picture: z.string().optional(),
+  // identity_card: z.string().optional(),
+}).refine((data) => {
+  // Valider que si un mot de passe est fourni, il doit être confirmé
+  if (data.password || data.confirmPassword) {
+    return data.password === data.confirmPassword;
+  }
+  return true;
+}, {
+  message: "Les mots de passe ne correspondent pas",
+  path: ["confirmPassword"],
+});
 
 interface AgentFormProps {
   initialData?: any
@@ -27,391 +39,222 @@ interface AgentFormProps {
   isLoading?: boolean
 }
 
-interface User {
-  id: number
-  first_name: string
-  last_name: string
-  email: string
-  phone: string
-  profile_picture?: string
-}
-
 export function AgentForm({ initialData, onSubmit, isLoading }: AgentFormProps) {
-  const [searchTerm, setSearchTerm] = useState("")
-  const [results, setResults] = useState<User[]>([])
-  const [selectedUser, setSelectedUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  
+  const profileRef = useRef();
+  const identityRef = useRef();
+  const [profile, setProfile] = useState(null);
+  const [identity, setIdentity] = useState(null);
+  const agentId = 'AG-'+Math.random().toString().slice(2,7)+new Date().getFullYear().toString().slice(2);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: initialData || {
-      user: initialData?.user || "",
-      agent_id: initialData?.agent_id || "",
-      is_active: initialData?.is_active || "",
+      first_name: "",
+      last_name: "",
+      email: "",
+      phoneNumber: "",
+      gender: "",
+      address: "",
+      date_of_birth: "",
+      password: "",
+      confirmPassword: "",
+      role: "agent",
+      agent_id: agentId,
+      // profile_picture: null,
+      // identity_card: null,
     },
   })
 
-  // Fonction de recherche avec debounce
-  const searchUsers = useCallback(async (term: string) => {
-    if (!term.trim()) {
-      setResults([])
-      return
-    }
-
-    setLoading(true)
-    setError(null)
-
-    try {
-      const response = await api.get(`auth/users/search/?q=${encodeURIComponent(term)}`)
-      setResults(response.data)
-    } catch (err) {
-      setError("Erreur lors de la recherche")
-      console.error("Search error:", err)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  // Effet pour le debounce de la recherche
+  // Réinitialise le formulaire quand initialData change
   useEffect(() => {
-    const timer = setTimeout(() => {
-      searchUsers(searchTerm)
-    }, 300) // Délai de 300ms
-
-    return () => clearTimeout(timer)
-  }, [searchTerm, searchUsers])
-
-
-  const navigate = useNavigate()
-  const submitAgent = async (data) => {
-    const agentId = 'AG-'+Math.random().toString().slice(2,7)
-    setLoading(true)
-    setError(null)
-    try {
-      data.role='agent'
-      await api.post("agents/agents/", {user_id: data?.id, agent_id: agentId});
-      await api.put('auth/users/'+data?.id+'/', data);
-      
-      toast.success("Agent crée avec succès!");
-      navigate("/agents")
-    } catch (error) {
-      toast.success("Une erreur est survenu!");
-      console.log({error});
-    } finally {
-      setLoading(false)
+    if (initialData) {
+      form.reset(initialData);
     }
-  }
+  }, [initialData, form]);
+
 
   return (
-    <div>
-      {
-        !initialData
-        ? <div className="container mx-auto p-6 max-w-2xl">
-          <Card>
-            <CardHeader>
-              <CardTitle>Rechercher un utilisateur</CardTitle>
-            </CardHeader>
-            {!selectedUser
-            ? <CardContent>
-              <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Rechercher par nom, prénom ou les deux..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
+    <Card>
+      {/* <CardHeader>
+        <CardTitle>{initialData ? "Modifier l'agent" : "Nouvel agent"}</CardTitle>
+        <CardDescription>
+          {initialData ? "Modifiez les informations de l'agent" : "Ajoutez un nouvel agent dans le système"}
+        </CardDescription>
+      </CardHeader> */}
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="first_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Prénom</FormLabel>
+                    <FormControl>
+                      <Input value={'yes'} placeholder="" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="last_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nom</FormLabel>
+                    <FormControl>
+                      <Input placeholder="" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="phoneNumber"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Téléphone</FormLabel>
+                    <FormControl>
+                      <Input placeholder="" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
-              {isLoading && (
-                <div className="mt-4 space-y-3">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="flex items-center space-x-4 p-2">
-                      <Skeleton className="h-12 w-12 rounded-full" />
-                      <div className="space-y-2">
-                        <Skeleton className="h-4 w-[200px]" />
-                        <Skeleton className="h-4 w-[150px]" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+            <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
+              <FormField
+                control={form.control}
+                name="address"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Adresse</FormLabel>
+                    <FormControl>
+                      <Input placeholder="" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
-              {error && (
-                <div className="mt-4 p-3 bg-destructive/10 text-destructive rounded-md">
-                  {error}
-                </div>
-              )}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="gender"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Genre</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Sélectionnez votre genre" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="M">Homme</SelectItem>
+                        <SelectItem value="F">Femme</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="date_of_birth"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Date de naissance</FormLabel>
+                    <FormControl>
+                      <Input type="date" placeholder="" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
-              {!isLoading && results.length > 0 && (
-                <div className="mt-4 space-y-2">
-                  <p className="text-sm text-muted-foreground">
-                    {results.length} résultat(s) trouvé(s)
-                  </p>
-                  {results.map((user) => (
-                    <Card key={user?.id} className="hover:bg-accent/50 transition-colors cursor-pointer" onClick={() => setSelectedUser(user)}>
-                      <CardContent className="p-3 flex items-center">
-                        <Avatar className="h-10 w-10 mr-3">
-                          <AvatarImage src={user?.profile_picture} />
-                          <AvatarFallback>
-                            {user?.first_name?.[0]}{user?.last_name?.[0]}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                          <div className="font-medium">
-                            {user?.first_name} {user?.last_name}
-                          </div>
-                          <div className="text-sm text-muted-foreground flex items-center mt-1">
-                            <Mail className="h-3 w-3 mr-1" />
-                            {user?.email}
-                          </div>
-                          {user?.phone && (
-                            <div className="text-sm text-muted-foreground flex items-center mt-1">
-                              <Phone className="h-3 w-3 mr-1" />
-                              {user?.phone}
-                            </div>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
+            {!initialData && <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mot de passe</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Confirmation mot de passe</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {/* <FormField
+                control={form.control}
+                name="profile_picture"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Photo de profile</FormLabel>
+                    <FormControl>
+                      <Input type="file" {...field} onChange={e=>{field.name = e.target.files[0]}} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="identity_card"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Carte d'identité</FormLabel>
+                    <FormControl>
+                      <Input type="file" {...field} onChange={e=>{field.name = e.target.files[0]}}  />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              /> */}
+            </div>} 
 
-              {!isLoading && searchTerm && results.length === 0 && (
-                <div className="mt-4 text-center text-muted-foreground py-6">
-                  <User className="h-12 w-12 mx-auto text-muted-foreground/50" />
-                  <p className="mt-2">Aucun utilisateur trouvé</p>
-                </div>
-              )}
-            </CardContent>
-            : <CardContent>
-              <Card className="hover:bg-accent/50 transition-colors">
-                <CardContent className="p-3 flex justify-between">
-                  <div className="flex items-center">
-                    <Avatar className="h-10 w-10 mr-3">
-                      <AvatarImage src={selectedUser?.profile_picture} />
-                      <AvatarFallback>
-                        {selectedUser?.first_name?.[0]}{selectedUser?.last_name?.[0]}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                      <div className="font-medium">
-                        {selectedUser?.first_name} {selectedUser?.last_name}
-                      </div>
-                      <div className="text-sm text-muted-foreground flex items-center mt-1">
-                        <Mail className="h-3 w-3 mr-1" />
-                        {selectedUser?.email}
-                      </div>
-                      {selectedUser?.phone && (
-                        <div className="text-sm text-muted-foreground flex items-center mt-1">
-                          <Phone className="h-3 w-3 mr-1" />
-                          {selectedUser?.phone}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="cursor-pointer" onClick={() => setSelectedUser(null)}><X /></div>
-                </CardContent>
-              </Card>
-              <Button disabled={isLoading} className="mt-3" onClick={() => submitAgent(selectedUser)}>
-                Définir comme agent
-              </Button>
-            </CardContent>
-          }
-          </Card>
-        </div>
-        : <div className="p-6 max-w-4xl mx-auto">
-          <Card className="bg-gradient-secondary border-0 shadow-green">
-            <CardHeader>
-            </CardHeader>
-            <CardContent>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="first_name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Prénom</FormLabel>
-                          <FormControl>
-                            <Input placeholder="" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="last_name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Nom</FormLabel>
-                          <FormControl>
-                            <Input placeholder="" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="phone"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Téléphone</FormLabel>
-                          <FormControl>
-                            <Input placeholder="" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email</FormLabel>
-                          <FormControl>
-                            <Input type="email" placeholder="" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="address"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Adresse</FormLabel>
-                          <FormControl>
-                            <Input placeholder="" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="occupation"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Occupation</FormLabel>
-                          <FormControl>
-                            <Input placeholder="" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="source"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Source</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Sélectionnez une source" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="web">Site web</SelectItem>
-                              <SelectItem value="social">Réseaux sociaux</SelectItem>
-                              <SelectItem value="pub">Publicité</SelectItem>
-                              <SelectItem value="activity">Activité</SelectItem>
-                              <SelectItem value="friend">Quelqu'un</SelectItem>
-                              <SelectItem value="other">Autre</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="status"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Status</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Sélectionnez un status" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="PO">Promesse officielle</SelectItem>
-                              <SelectItem value="PNO">Promesse non officielle</SelectItem>
-                              <SelectItem value="PN">Promesse non interessé</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="gender"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Genre</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Sélectionnez une genre" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="M">Masculin</SelectItem>
-                              <SelectItem value="F">Féminin</SelectItem>
-                              <SelectItem value="A">Non precisé</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="agent"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Code agent</FormLabel>
-                          <FormControl>
-                            <Input placeholder="" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <Button type="submit" disabled={isLoading} className="w-full">
-                    {isLoading ? "Enregistrement..." : initialData ? "Mettre à jour" : "Ajouter le prospect"}
-                  </Button>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
-        </div>
-      }
-    </div>
+            <Button type="submit" disabled={isLoading} className="w-full">
+              {isLoading ? "Enregistrement..." : initialData ? "Mettre à jour" : "Enregistrer l'agent"}
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
   )
 }

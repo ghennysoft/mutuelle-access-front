@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,64 +18,28 @@ import {
 const sales = [
   {
     id: "VTE-001",
-    client: "Martin Dubois",
-    produit: "Assurance Auto Premium",
-    montant: "1,250€",
-    commission: "125€",
-    commercial: "Sophie Commercial",
+    client: "Denis Yenga",
+    produit: "Batela Mibatela",
+    montant: "5$",
+    commission: "0,5€",
+    commercial: "Elie Issa",
     statut: "Finalisée",
-    dateVente: "2024-01-25",
-    dateEcheance: "2024-02-25",
-    methode: "Virement"
+    dateVente: "2025-10-05",
+    dateEcheance: "2025-10-05",
+    methode: "Agent"
   },
   {
     id: "VTE-002",
-    client: "Sophie Leroy",
-    produit: "Multirisque Habitation",
-    montant: "850€",
-    commission: "85€",
-    commercial: "Marc Vendeur",
-    statut: "En attente paiement",
-    dateVente: "2024-01-24",
-    dateEcheance: "2024-02-24",
-    methode: "Prélèvement"
-  },
-  {
-    id: "VTE-003",
-    client: "Claire Bernard",
-    produit: "Complémentaire Santé Famille",
-    montant: "2,160€",
-    commission: "216€",
-    commercial: "Marc Vendeur",
+    client: "Carmene Butengo",
+    produit: "Batela Academia",
+    montant: "4$",
+    commission: "0,4€",
+    commercial: "Elie Issa",
     statut: "Finalisée",
-    dateVente: "2024-01-23",
-    dateEcheance: "2024-02-23",
-    methode: "Carte bancaire"
+    dateVente: "2025-10-05",
+    // dateEcheance: "2025-10-05",
+    methode: "Agent"
   },
-  {
-    id: "VTE-004",
-    client: "Pierre Martineau",
-    produit: "Assurance Auto Jeune Conducteur",
-    montant: "1,850€",
-    commission: "185€",
-    commercial: "Sophie Commercial",
-    statut: "En cours",
-    dateVente: "2024-01-22",
-    dateEcheance: "2024-02-22",
-    methode: "Virement"
-  },
-  {
-    id: "VTE-005",
-    client: "Lucie Petit",
-    produit: "Assurance Habitation Standard",
-    montant: "650€",
-    commission: "65€",
-    commercial: "Marc Vendeur",
-    statut: "Proposition envoyée",
-    dateVente: "2024-01-21",
-    dateEcheance: "2024-02-21",
-    methode: "Prélèvement"
-  }
 ];
 
 const getStatusColor = (status: string) => {
@@ -88,7 +53,8 @@ const getStatusColor = (status: string) => {
   }
 };
 
-export default function Sales() {
+export default function   Sales() {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredSales = sales.filter(sale =>
@@ -113,7 +79,10 @@ export default function Sales() {
           <h1 className="text-3xl font-bold text-foreground">Suivi des ventes</h1>
           <p className="text-muted-foreground">Gérez votre pipeline commercial et vos performances</p>
         </div>
-        <Button className="bg-gradient-primary shadow-green hover:shadow-glow">
+        <Button 
+          className="bg-gradient-primary shadow-green hover:shadow-glow"
+          onClick={() => navigate("/sales/add")}
+        >
           <Plus className="w-4 h-4 mr-2" />
           Nouvelle vente
         </Button>
@@ -159,7 +128,7 @@ export default function Sales() {
               <DollarSign className="w-5 h-5 text-green-600" />
               <div>
                 <div className="text-2xl font-bold text-primary">
-                  {chiffreAffaires.toLocaleString('fr-FR')}€
+                  {chiffreAffaires.toLocaleString('fr-FR')}
                 </div>
                 <p className="text-sm text-muted-foreground">Chiffre d'affaires</p>
               </div>
@@ -172,7 +141,7 @@ export default function Sales() {
               <TrendingUp className="w-5 h-5 text-blue-600" />
               <div>
                 <div className="text-2xl font-bold text-primary">
-                  {commissionsTotal.toLocaleString('fr-FR')}€
+                  {commissionsTotal.toLocaleString('fr-FR')}$
                 </div>
                 <p className="text-sm text-muted-foreground">Commissions</p>
               </div>
@@ -322,7 +291,15 @@ export default function Sales() {
                         variant="outline" 
                         size="sm" 
                         className="hover:bg-primary/5"
-                        onClick={() => window.location.href = `/sales/${sale.id}`}
+                        onClick={() => navigate(`/sales/${sale.id}/edit`)}
+                      >
+                        Modifier
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="hover:bg-primary/5"
+                        onClick={() => navigate(`/sales/${sale.id}`)}
                       >
                         Voir
                       </Button>
@@ -330,7 +307,7 @@ export default function Sales() {
                         variant="outline" 
                         size="sm" 
                         className="hover:bg-primary/5"
-                        onClick={() => window.location.href = `/invoice/${sale.id}`}
+                        onClick={() => navigate(`/invoice/${sale.id}`)}
                       >
                         Facture
                       </Button>

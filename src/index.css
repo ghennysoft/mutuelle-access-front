@@ -17,7 +17,7 @@ All colors MUST be HSL.
     --popover: 120 60% 99%;
     --popover-foreground: 135 30% 15%;
 
-    --primary: 142 76% 36%;
+    --primary: red;
     --primary-foreground: 120 60% 99%;
     --primary-glow: 142 60% 50%;
 
@@ -37,7 +37,7 @@ All colors MUST be HSL.
     --input: 142 25% 88%;
     --ring: 142 76% 36%;
 
-    --gradient-primary: linear-gradient(135deg, hsl(142 76% 36%), hsl(142 60% 50%));
+    --gradient-primary: linear-gradient(135deg, red, yellow);
     --gradient-secondary: linear-gradient(180deg, hsl(142 30% 96%), hsl(142 20% 94%));
     --gradient-accent: linear-gradient(45deg, hsl(142 76% 36%), hsl(160 70% 40%));
     

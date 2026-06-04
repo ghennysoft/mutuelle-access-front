@@ -1,59 +1,59 @@
 import { useState, useEffect } from "react"
-import { useNavigate, useParams, Link } from "react-router-dom"
-import { ArrowLeft } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 import api from "@/lib/axios"
 import { AgentForm } from "@/components/forms/agent-form"
 
-export default function LeadEdit() {
+export default function AgentEdit() {
   const navigate = useNavigate()
   const { id } = useParams()
   const [isLoading, setIsLoading] = useState(false)
-  const [prospect, setProspect] = useState([]);
-  console.log(prospect);
+  const [user, setUser] = useState(null);
 
   useEffect(()=>{
-    const getProspect = async () => {
-      await api.get('agents/agents/'+id)
+    const getUser = async () => {
+      await api.get('auth/users/'+id)
       .then((res)=>{
-        setProspect(res?.data)
+        setUser(res?.data)
       })
       .catch((err)=>{
         console.log(err)
       })
     }
-    getProspect();
-  }, []); 
+    getUser();
+  }, [id]); 
 
   const handleSubmit = async (data: any) => {
     setIsLoading(true)
+
+    // Préparer les données à envoyer
+    const submitData = { ...data };
     
-    // Simuler l'appel API
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    toast.success("Agent mis à jour avec succès!")
-    navigate(`/agents/${id}`)
-    setIsLoading(false)
+    // Ne pas inclure les champs de mot de passe s'ils sont vides
+    if (!submitData.password) {
+      delete submitData.password;
+      delete submitData.confirmPassword;
+    }
+    try {
+      const resp = await api.put('auth/users/'+id+'/', submitData);
+      console.log({resp});
+      
+      toast.success("Utilisateur modifié avec succès!");
+      navigate("/agents/"+id)
+    } catch (error) {
+      toast.success("Une erreur est survenu!");
+      console.log({error});
+    } finally {
+      setIsLoading(false)
+    }
   }
+
+  if (!user) return <div>Chargement...</div>;
 
   return (
     <div className="container mx-auto p-6 max-w-4xl">
-      <div className="flex items-center gap-4 mb-6">
-        <Link to={`/agent/${id}`}>
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Retour
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold">Modifier l'agent</h1>
-          {/* <p className="text-muted-foreground">Lead {prospect.id}</p> */}
-        </div>
-      </div>
-
       <AgentForm 
-        initialData={prospect}
+        initialData={user}
         onSubmit={handleSubmit} 
         isLoading={isLoading} 
       />

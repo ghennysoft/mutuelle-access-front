@@ -14,67 +14,32 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import api from "@/lib/axios"
 
-const clients = [
-  {
-    id: 1,
-    nom: "Martin Dubois",
-    email: "martin.dubois@email.com",
-    telephone: "06 12 34 56 78",
-    ville: "Paris",
-    polices: 3,
-    statut: "Actif",
-    derniereActivite: "2024-01-15"
-  },
-  {
-    id: 2,
-    nom: "Sophie Leroy",
-    email: "sophie.leroy@email.com",
-    telephone: "06 98 76 54 32",
-    ville: "Lyon",
-    polices: 2,
-    statut: "Actif",
-    derniereActivite: "2024-01-14"
-  },
-  {
-    id: 3,
-    nom: "Jean Moreau",
-    email: "jean.moreau@email.com",
-    telephone: "06 45 67 89 01",
-    ville: "Marseille",
-    polices: 1,
-    statut: "Prospect",
-    derniereActivite: "2024-01-12"
-  },
-  {
-    id: 4,
-    nom: "Claire Bernard",
-    email: "claire.bernard@email.com",
-    telephone: "06 23 45 67 89",
-    ville: "Toulouse",
-    polices: 4,
-    statut: "Actif",
-    derniereActivite: "2024-01-10"
-  },
-];
 
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "Actif": return "bg-primary/10 text-primary border-primary/20";
-    case "Prospect": return "bg-blue-100 text-blue-800 border-blue-200";
-    case "Inactif": return "bg-gray-100 text-gray-800 border-gray-200";
-    default: return "bg-muted text-muted-foreground";
-  }
-};
-
-export default function Clients() {
+export default function Clients() { 
   const navigate = useNavigate();
-  const [searchTerm, setSearchTerm] = useState("");
 
-  const filteredClients = clients.filter(client =>
-    client.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    client.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    client.ville.toLowerCase().includes(searchTerm.toLowerCase())
+  const [searchTerm, setSearchTerm] = useState("");
+  const [clients, setClients] = useState([]);
+  
+  useEffect(()=>{
+    const getClients = async () => {
+      await api.get('clients/clients/')
+      .then((res)=>{
+        setClients(res?.data?.results)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getClients();
+  }, []);  
+
+  const filteredClients = clients?.filter(user =>
+    user?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    user?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    user?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
 
   return (
@@ -126,19 +91,19 @@ export default function Clients() {
         <Card className="bg-gradient-secondary border-0 shadow-green">
           <CardContent className="p-6">
             <div className="text-2xl font-bold text-primary">
-              {clients.filter(c => c.statut === "Actif").length}
+              {clients?.length}
             </div>
             <p className="text-sm text-muted-foreground">Clients actifs</p>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-secondary border-0 shadow-green">
+        {/* <Card className="bg-gradient-secondary border-0 shadow-green">
           <CardContent className="p-6">
             <div className="text-2xl font-bold text-primary">
               {clients.filter(c => c.statut === "Prospect").length}
             </div>
             <p className="text-sm text-muted-foreground">Prospects</p>
           </CardContent>
-        </Card>
+        </Card> */}
         <Card className="bg-gradient-secondary border-0 shadow-green">
           <CardContent className="p-6">
             <div className="text-2xl font-bold text-primary">
@@ -166,8 +131,9 @@ export default function Clients() {
                 <TableHead>Localisation</TableHead>
                 <TableHead>Polices</TableHead>
                 <TableHead>Statut</TableHead>
-                <TableHead>Dernière activité</TableHead>
+                <TableHead>Dernière activité</TableHead>""
                 <TableHead>Actions</TableHead>
+                
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -176,14 +142,14 @@ export default function Clients() {
                   <TableCell>
                     <div className="flex items-center space-x-3">
                       <Avatar className="w-10 h-10">
-                        <AvatarImage src={`/placeholder-avatar-${client.id}.jpg`} />
+                        <AvatarImage src={`${client.profile_picture}`} />
                         <AvatarFallback className="bg-gradient-primary text-primary-foreground">
-                          {client.nom.split(' ').map(n => n[0]).join('')}
+                          {client.first_name}
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <div className="font-medium text-foreground">{client.nom}</div>
-                        <div className="text-sm text-muted-foreground">#{client.id.toString().padStart(4, '0')}</div>
+                        <div className="font-medium text-foreground">{client.first_name} {client.last_name}</div>
+                        <div className="text-sm text-muted-foreground">{client.unique_id}</div>
                       </div>
                     </div>
                   </TableCell>
@@ -195,14 +161,14 @@ export default function Clients() {
                       </div>
                       <div className="flex items-center text-sm">
                         <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
-                        {client.telephone}
+                        {client.phoneNumber}
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center">
                       <MapPin className="w-4 h-4 mr-2 text-muted-foreground" />
-                      {client.ville}
+                      {client.address}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -211,7 +177,7 @@ export default function Clients() {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className={getStatusColor(client.statut)}>
+                    <Badge variant="outline" className={""}>
                       {client.statut}
                     </Badge>
                   </TableCell>

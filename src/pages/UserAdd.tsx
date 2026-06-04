@@ -11,6 +11,7 @@ export default function UserAdd() {
   const [isLoading, setIsLoading] = useState(false)
 
   const handleSubmit = async (data: any) => {
+    console.log(data);
     setIsLoading(true)
     try {
       await api.post('auth/register/', data);

@@ -16,48 +16,6 @@ import {
 } from "@/components/ui/table";
 import api from "@/lib/axios";
 
-const clients = [
-  {
-    id: 1,
-    nom: "Martin Dubois",
-    email: "martin.dubois@email.com",
-    telephone: "06 12 34 56 78",
-    ville: "Paris",
-    polices: 3,
-    statut: "Actif",
-    derniereActivite: "2024-01-15"
-  },
-  {
-    id: 2,
-    nom: "Sophie Leroy",
-    email: "sophie.leroy@email.com",
-    telephone: "06 98 76 54 32",
-    ville: "Lyon",
-    polices: 2,
-    statut: "Actif",
-    derniereActivite: "2024-01-14"
-  },
-  {
-    id: 3,
-    nom: "Jean Moreau",
-    email: "jean.moreau@email.com",
-    telephone: "06 45 67 89 01",
-    ville: "Marseille",
-    polices: 1,
-    statut: "Prospect",
-    derniereActivite: "2024-01-12"
-  },
-  {
-    id: 4,
-    nom: "Claire Bernard",
-    email: "claire.bernard@email.com",
-    telephone: "06 23 45 67 89",
-    ville: "Toulouse",
-    polices: 4,
-    statut: "Actif",
-    derniereActivite: "2024-01-10"
-  },
-];
 
 const getStatusColor = (status: string) => {
   switch (status) {
