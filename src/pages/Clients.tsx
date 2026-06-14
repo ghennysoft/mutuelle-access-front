@@ -128,10 +128,10 @@ export default function Clients() {
               <TableRow>
                 <TableHead>Client</TableHead>
                 <TableHead>Contact</TableHead>
-                <TableHead>Localisation</TableHead>
-                <TableHead>Polices</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead>Dernière activité</TableHead>""
+                <TableHead>Adresse</TableHead>
+                {/* <TableHead>Polices</TableHead> */}
+                {/* <TableHead>Statut</TableHead> */}
+                <TableHead>Package</TableHead>
                 <TableHead>Actions</TableHead>
                 
               </TableRow>
@@ -155,10 +155,10 @@ export default function Clients() {
                   </TableCell>
                   <TableCell>
                     <div className="space-y-1">
-                      <div className="flex items-center text-sm">
+                      {/* <div className="flex items-center text-sm">
                         <Mail className="w-4 h-4 mr-2 text-muted-foreground" />
                         {client.email}
-                      </div>
+                      </div> */}
                       <div className="flex items-center text-sm">
                         <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
                         {client.phoneNumber}
@@ -167,22 +167,17 @@ export default function Clients() {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center">
-                      <MapPin className="w-4 h-4 mr-2 text-muted-foreground" />
+                      {/* <MapPin className="w-4 h-4 mr-2 text-muted-foreground" /> */}
                       {client.address}
                     </div>
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-                      {client.polices} police(s)
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={""}>
-                      {client.statut}
+                      {client.gender}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {new Date(client.derniereActivite).toLocaleDateString('fr-FR')}
+                    {new Date(client.created_at).toLocaleDateString('fr-FR')}
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">

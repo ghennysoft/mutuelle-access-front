@@ -131,8 +131,7 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
           client: resp?.data?.id, 
           created_by : user, 
           package: myPack?.id
-        });
-        console.log(res?.data);        
+        }); 
       }
       
       toast.success("Client créé avec succès!");
@@ -373,7 +372,8 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
                             </div>
                             <div> 
                               <CardTitle className="text-lg text-foreground">{pack?.name}</CardTitle>
-                              <CardTitle className="text-md text-foreground">{pack?.amount}{pack?.currency==="cdf" ? "Fc" : "$"}/mois</CardTitle>
+                              <CardTitle className="text-md text-foreground">{pack?.amount}{pack?.currency==="cdf" ? "Fc" : "$"}/jour</CardTitle>
+                              <CardTitle className="text-xs text-foreground opacity-50">{Number(pack?.amount) * 30}{pack?.currency==="cdf" ? "Fc" : "$"}/mois</CardTitle>
                             </div>
                           </div>
                         </div>

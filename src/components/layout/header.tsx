@@ -11,11 +11,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useNavigate } from "react-router-dom"
 
 export function Header() {
   const user = JSON.parse(localStorage.getItem('user'))
-  const navigate = useNavigate()
   return (
     <header className="h-16 border-b bg-card/50 backdrop-blur-sm flex items-center justify-between px-6 sticky top-0 z-50">
       <div className="flex items-center gap-4">

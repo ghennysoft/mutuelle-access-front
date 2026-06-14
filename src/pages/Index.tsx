@@ -8,7 +8,7 @@ import crmHero from "@/assets/crm-hero.jpg";
 
 const Index = () => {
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="p-6 space-y-6 mx-auto">
       {/* Hero Section */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-primary p-8 text-primary-foreground shadow-glow">
         <div 

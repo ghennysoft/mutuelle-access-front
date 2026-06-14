@@ -1,7 +1,7 @@
 import { SaleForm } from "@/components/forms/sale-form";
 
 const SaleAdd = () => {
-  return <SaleForm mode="add" />;
+  return <SaleForm />;
 };
 
 export default SaleAdd;
