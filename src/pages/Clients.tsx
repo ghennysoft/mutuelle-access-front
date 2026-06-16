@@ -43,7 +43,7 @@ export default function Clients() {
   );
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="p-6 space-y-6 mx-auto">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
@@ -81,7 +81,7 @@ export default function Clients() {
       </Card>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="bg-gradient-secondary border-0 shadow-green">
           <CardContent className="p-6">
             <div className="text-2xl font-bold text-primary">{clients.length}</div>
@@ -96,14 +96,6 @@ export default function Clients() {
             <p className="text-sm text-muted-foreground">Clients actifs</p>
           </CardContent>
         </Card>
-        {/* <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardContent className="p-6">
-            <div className="text-2xl font-bold text-primary">
-              {clients.filter(c => c.statut === "Prospect").length}
-            </div>
-            <p className="text-sm text-muted-foreground">Prospects</p>
-          </CardContent>
-        </Card> */}
         <Card className="bg-gradient-secondary border-0 shadow-green">
           <CardContent className="p-6">
             <div className="text-2xl font-bold text-primary">
@@ -112,7 +104,7 @@ export default function Clients() {
             <p className="text-sm text-muted-foreground">Total polices</p>
           </CardContent>
         </Card>
-      </div>
+      </div> */}
 
       {/* Clients Table */}
       <Card className="bg-gradient-secondary border-0 shadow-green">
@@ -129,8 +121,6 @@ export default function Clients() {
                 <TableHead>Client</TableHead>
                 <TableHead>Contact</TableHead>
                 <TableHead>Adresse</TableHead>
-                {/* <TableHead>Polices</TableHead> */}
-                {/* <TableHead>Statut</TableHead> */}
                 <TableHead>Package</TableHead>
                 <TableHead>Actions</TableHead>
                 
@@ -139,7 +129,7 @@ export default function Clients() {
             <TableBody>
               {filteredClients.map((client) => (
                 <TableRow key={client.id} className="hover:bg-accent/50">
-                  <TableCell>
+                  <TableCell className="min-w-5">
                     <div className="flex items-center space-x-3">
                       <Avatar className="w-10 h-10">
                         <AvatarImage src={`${client.profile_picture}`} />

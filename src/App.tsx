@@ -25,10 +25,6 @@ import Claims from "./pages/Claims";
 import ClaimDetail from "./pages/ClaimDetail";
 import ClaimAdd from "./pages/ClaimAdd";
 import ClaimEdit from "./pages/ClaimEdit";
-import Leads from "./pages/Leads";
-import LeadAdd from "./pages/LeadAdd";
-import LeadDetail from "./pages/LeadDetail";
-import LeadEdit from "./pages/LeadEdit";
 import Reports from "./pages/Reports";
 import Sales from "./pages/Sales";
 import SaleDetail from "./pages/SaleDetail";
@@ -36,9 +32,6 @@ import SaleAdd from "./pages/SaleAdd";
 import SaleEdit from "./pages/SaleEdit";
 import Invoice from "./pages/Invoice";
 import Schedule from "./pages/Schedule";
-import AppointmentDetail from "./pages/AppointentDetail";
-import AppointmentAdd from "./pages/AppointentAdd";
-import AppointmentEdit from "./pages/AppointentEdit";
 import Hospitals from "./pages/Hospitals";
 import HospitalDetail from "./pages/HospitalDetail";
 import HospitalAdd from "./pages/HospitalAdd";
@@ -109,10 +102,6 @@ const App = () => (
                   <Route path="/claims/add" element={<ClaimAdd />} />
                   <Route path="/claims/:id" element={<ClaimDetail />} />
                   <Route path="/claims/:id/edit" element={<ClaimEdit />} />
-                  <Route path="/leads" element={<Leads />} />
-                  <Route path="/leads/add" element={<LeadAdd />} />
-                  <Route path="/leads/:id" element={<LeadDetail />} />
-                  <Route path="/leads/:id/edit" element={<LeadEdit />} />
                   <Route path="/reports" element={<Reports />} />
                   <Route path="/sales" element={<Sales />} />
                   <Route path="/sales/add" element={<SaleAdd />} />
@@ -120,9 +109,6 @@ const App = () => (
                   <Route path="/sales/:id/edit" element={<SaleEdit />} />
                   <Route path="/invoice/:id" element={<Invoice />} />
                   <Route path="/schedule" element={<Schedule />} />
-                  <Route path="/schedule/:id" element={<AppointmentDetail />} />
-                  <Route path="/schedule/add" element={<AppointmentAdd />} />
-                  <Route path="/schedule/:id/edit" element={<AppointmentEdit />} />
                   <Route path="/hospitals" element={<Hospitals />} />
                   <Route path="/hospitals/:id" element={<HospitalDetail />} />
                   <Route path="/hospitals/add" element={<HospitalAdd />} />
