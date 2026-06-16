@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,9 +11,27 @@ import { toast } from "sonner"
 export function SaleForm() {
   const user = JSON.parse(localStorage.getItem('user'))?.id;
   const navigate = useNavigate();
+
+  const [sub, setSub] = useState(null);
+  console.log(sub);
+    
+  useEffect(()=>{
+    const getSub = async () => {
+      await api.get(`subscriptions/subscriptions/${user}`) 
+      .then((res)=>{
+        setSub(res?.data)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getSub();
+  }, [user]); 
+
   const [isLoading, setIsLoading] = useState(false)
   const [formData, setFormData] = useState({
     client: "",
+    subscription: "",
     amount: 0,
     agent: user,
   });
@@ -24,6 +42,7 @@ export function SaleForm() {
     try {
       const res = await api.post('payments/payments/', {
         client: formData.client, 
+        subscription: formData.subscription, 
         amount: formData.amount,
         agent : formData.agent, 
       }); 

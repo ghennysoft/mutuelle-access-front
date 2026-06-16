@@ -15,7 +15,6 @@ export const login = async (credentials) => {
 };
 
 export const register = async (userData) => {
-  // await api.post(`${apiURL}/api/auth/register/`, userData);
   try {
     const response = await axios.post(`${apiURL}/api/auth/register/`, userData)
     return response.data;
@@ -29,21 +28,13 @@ export const getProfile = async () => {
   return response.data;
 };
 
-export const updateProfile = async (profileData) => {
-  // const formData = new FormData();
-  // for (const key in profileData) {
-  //   if (profileData[key] !== null && profileData[key] !== undefined) {
-  //     formData.append(key, profileData[key]);
-  //   }
-  // }
-  
+export const updateProfile = async (profileData) => {  
   try {
     const response = await api.patch('accounts/profile-edit/', profileData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
     });
-    console.log(response.data);
     
     // Mettre à jour le token avec les nouvelles données
     localStorage.setItem('access', response.data.access);

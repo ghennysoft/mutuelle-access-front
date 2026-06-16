@@ -38,8 +38,8 @@ export default function Clients() {
 
   const filteredClients = clients?.filter(user =>
     user?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-    user?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-    user?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
+    user?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) 
+    // user?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
 
   return (
@@ -137,7 +137,7 @@ export default function Clients() {
                           {client.first_name}
                         </AvatarFallback>
                       </Avatar>
-                      <div>
+                      <div className="min-w-20">
                         <div className="font-medium text-foreground">{client.first_name} {client.last_name}</div>
                         <div className="text-sm text-muted-foreground">{client.unique_id}</div>
                       </div>
@@ -156,7 +156,7 @@ export default function Clients() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center">
+                    <div className="flex items-center min-w-40">
                       {/* <MapPin className="w-4 h-4 mr-2 text-muted-foreground" /> */}
                       {client.address}
                     </div>

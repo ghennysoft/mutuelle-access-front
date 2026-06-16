@@ -11,21 +11,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useEffect, useState } from "react";
+import api from "@/lib/axios";
 
-// Mock data - normally from API
-const clientData = {
-  id: "CL-001",
-  nom: "Martin",
-  prenom: "Dubois",
-  email: "martin.dubois@email.com",
-  telephone: "06 12 34 56 78",
-  adresse: "15 rue de la République, 75001 Paris",
-  dateNaissance: "1985-03-15",
-  typeClient: "Particulier",
-  dateCreation: "2023-01-15",
-  statut: "Actif",
-  notes: "Client fidèle depuis 2023, très satisfait de nos services."
-};
 
 const clientPolicies = [
   {
@@ -60,6 +48,50 @@ export default function ClientDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
 
+  const [client, setClient] = useState(null);
+  useEffect(()=>{
+    const getClient = async () => {
+      await api.get(`clients/clients/${id}`)
+      .then((res)=>{
+        setClient(res?.data)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getClient();
+  }, [id]); 
+
+  const [subcription, setSubcription] = useState(null);
+  console.log({subcription});   
+  useEffect(()=>{
+    const getSubcription = async () => {
+      await api.get(`subscriptions/${id}`)
+      .then((res)=>{
+        setSubcription(res?.data)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getSubcription();
+  }, [id]); 
+
+  const [payments, setPayments] = useState(null);
+  console.log({payments});   
+  useEffect(()=>{
+    const getPayments = async () => {
+      await api.get(`payments/${id}`)
+      .then((res)=>{
+        setPayments(res?.data)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getPayments();
+  }, [id]); 
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Actif": return "bg-primary/10 text-primary border-primary/20";
@@ -85,13 +117,13 @@ export default function ClientDetail() {
           </Button>
           <div>
             <h1 className="text-3xl font-bold text-foreground">
-              {clientData.prenom} {clientData.nom}
+              {client?.first_name} {client?.last_name}
             </h1>
-            <p className="text-muted-foreground">Client ID: {clientData.id}</p>
+            <p className="text-muted-foreground">Client ID: {client?.unique_id}</p>
           </div>
         </div>
         <Button 
-          onClick={() => navigate(`/clients/${id}/edit`)}
+          // onClick={() => navigate(`/clients/${id}/edit`)}
           className="bg-gradient-primary shadow-green hover:shadow-glow"
         >
           <Edit className="w-4 h-4 mr-2" />
@@ -110,28 +142,33 @@ export default function ClientDetail() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center space-x-3">
-                <Mail className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm">{clientData.email}</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm">{clientData.telephone}</span>
-              </div>
-              <div className="flex items-start space-x-3">
-                <MapPin className="w-4 h-4 text-muted-foreground mt-1" />
-                <span className="text-sm">{clientData.adresse}</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Calendar className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm">
-                  Né le {new Date(clientData.dateNaissance).toLocaleDateString('fr-FR')}
-                </span>
-              </div>
-              <div className="pt-2">
-                <Badge variant="outline" className={getStatusColor(clientData.statut)}>
-                  {clientData.statut}
-                </Badge>
+              <div className="flex gap-5">
+                <img src={client?.profile_picture} alt="profile picture" width={100} className="" />
+                <div className="flex-1 space-y-2">
+                  {/* <div className="flex items-center space-x-3">
+                    <Mail className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm">{client?.email}</span>
+                  </div> */}
+                  <div className="flex items-center space-x-3">
+                    <Phone className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm">{client?.phoneNumber}</span>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <MapPin className="w-4 h-4 text-muted-foreground mt-1" />
+                    <span className="text-sm">{client?.address}</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <Calendar className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm">
+                      Né le {new Date(client?.date_of_birth).toLocaleDateString('fr-FR')}
+                    </span>
+                  </div>
+                  <div className="pt-2">
+                    <Badge variant="outline" className={getStatusColor(client?.statut)}>
+                      {client?.statut}
+                    </Badge>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -140,8 +177,24 @@ export default function ClientDetail() {
             <CardHeader>
               <CardTitle>Notes</CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">{clientData.notes}</p>
+            <CardContent className="space-y-4">
+              <div className="flex items-center space-x-3">
+                <span className="text-sm">Contact d'urgence : </span>
+                <span className="text-sm"><b>{client?.emergency_contact}</b></span>
+              </div>
+              <div className="flex items-start space-x-3">
+                <span className="text-sm">Numéro de téléphone : </span>
+                <span className="text-sm"><b>{client?.emergency_phoneNumber}</b></span>
+              </div>
+              <div className="flex items-center space-x-3">
+                <span className="text-sm">Type de relation : </span>
+                <span className="text-sm"><b>{client?.emergency_relation}</b></span>
+              </div>
+              <div className="pt-2">
+                <Badge variant="outline" className={getStatusColor(client?.statut)}>
+                  {client?.statut}
+                </Badge>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -153,34 +206,34 @@ export default function ClientDetail() {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Shield className="w-5 h-5 text-primary" />
-                <span>Polices d'assurance</span>
+                <span>Historique de paiements</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Numéro</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Prime</TableHead>
-                    <TableHead>Période</TableHead>
-                    <TableHead>Statut</TableHead>
+                    <TableHead>Référence</TableHead>
+                    <TableHead>Méthode</TableHead>
+                    <TableHead>Montant</TableHead>
+                    <TableHead>Date</TableHead>
+                    {/* <TableHead>Statut</TableHead> */}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {clientPolicies.map((policy) => (
-                    <TableRow key={policy.numero}>
-                      <TableCell className="font-medium">{policy.numero}</TableCell>
-                      <TableCell>{policy.type}</TableCell>
-                      <TableCell>{policy.prime}</TableCell>
+                  {payments?.map((payment) => (
+                    <TableRow key={payment.id}>
+                      <TableCell className="font-medium">{payment.reference}</TableCell>
+                      <TableCell>{payment.method}</TableCell>
+                      <TableCell>{payment.amount} Fc</TableCell>
                       <TableCell className="text-sm">
-                        {new Date(policy.debut).toLocaleDateString('fr-FR')} - {new Date(policy.fin).toLocaleDateString('fr-FR')}
+                        Le {new Date(payment.created_at).toLocaleDateString('fr-FR')}
                       </TableCell>
-                      <TableCell>
+                      {/* <TableCell>
                         <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-                          {policy.statut}
+                          {payment.statut}
                         </Badge>
-                      </TableCell>
+                      </TableCell> */}
                     </TableRow>
                   ))}
                 </TableBody>
@@ -189,7 +242,7 @@ export default function ClientDetail() {
           </Card>
 
           {/* Sinistres */}
-          <Card className="bg-gradient-secondary border-0 shadow-green">
+          {/* <Card className="bg-gradient-secondary border-0 shadow-green">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <FileText className="w-5 h-5 text-primary" />
@@ -224,7 +277,7 @@ export default function ClientDetail() {
                 </TableBody>
               </Table>
             </CardContent>
-          </Card>
+          </Card> */}
         </div>
       </div>
     </div>

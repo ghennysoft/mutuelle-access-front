@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,33 +14,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import api from "@/lib/axios";
 
-const sales = [
-  {
-    id: "VTE-001",
-    client: "Denis Yenga",
-    produit: "Batela Mibatela",
-    montant: "5$",
-    commission: "0,5€",
-    commercial: "Elie Issa",
-    statut: "Finalisée",
-    dateVente: "2025-10-05",
-    dateEcheance: "2025-10-05",
-    methode: "Agent"
-  },
-  {
-    id: "VTE-002",
-    client: "Carmene Butengo",
-    produit: "Batela Academia",
-    montant: "4$",
-    commission: "0,4€",
-    commercial: "Elie Issa",
-    statut: "Finalisée",
-    dateVente: "2025-10-05",
-    // dateEcheance: "2025-10-05",
-    methode: "Agent"
-  },
-];
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -56,18 +31,32 @@ const getStatusColor = (status: string) => {
 export default function   Sales() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
+  const [paiements, setPaiements] = useState([]);
+  console.log({paiements})
+  useEffect(()=>{
+    const getPaiements = async () => {
+      await api.get('payments/payments/')
+      .then((res)=>{
+        setPaiements(res?.data?.results)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getPaiements();
+  }, []);  
 
-  const filteredSales = sales.filter(sale =>
+  const filteredSales = paiements.filter(sale =>
     sale.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
     sale.produit.toLowerCase().includes(searchTerm.toLowerCase()) ||
     sale.commercial.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const totalVentes = sales.filter(s => s.statut === "Finalisée").length;
-  const chiffreAffaires = sales
+  const totalVentes = paiements.filter(s => s.statut === "Finalisée").length;
+  const chiffreAffaires = paiements
     .filter(s => s.statut === "Finalisée")
     .reduce((sum, sale) => sum + parseFloat(sale.montant.replace(/[€,]/g, '')), 0);
-  const commissionsTotal = sales
+  const commissionsTotal = paiements
     .filter(s => s.statut === "Finalisée")
     .reduce((sum, sale) => sum + parseFloat(sale.commission.replace(/[€,]/g, '')), 0);
 
@@ -110,7 +99,7 @@ export default function   Sales() {
       </Card>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="bg-gradient-secondary border-0 shadow-green">
           <CardContent className="p-6">
             <div className="flex items-center space-x-2">
@@ -154,17 +143,17 @@ export default function   Sales() {
               <Calendar className="w-5 h-5 text-amber-600" />
               <div>
                 <div className="text-2xl font-bold text-primary">
-                  {sales.filter(s => s.statut === "En cours" || s.statut === "Proposition envoyée").length}
+                  {paiements.filter(s => s.statut === "En cours" || s.statut === "Proposition envoyée").length}
                 </div>
                 <p className="text-sm text-muted-foreground">En pipeline</p>
               </div>
             </div>
           </CardContent>
         </Card>
-      </div>
+      </div> */}
 
       {/* Sales Performance Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="bg-gradient-secondary border-0 shadow-green">
           <CardHeader>
             <CardTitle className="text-foreground">Objectifs du mois</CardTitle>
@@ -230,7 +219,7 @@ export default function   Sales() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </div> */}
 
       {/* Sales Table */}
       <Card className="bg-gradient-secondary border-0 shadow-green">
@@ -246,46 +235,46 @@ export default function   Sales() {
               <TableRow>
                 <TableHead>Référence</TableHead>
                 <TableHead>Client</TableHead>
-                <TableHead>Produit</TableHead>
+                {/* <TableHead>Produit</TableHead> */}
                 <TableHead>Montant</TableHead>
-                <TableHead>Commission</TableHead>
-                <TableHead>Commercial</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead>Date vente</TableHead>
-                <TableHead>Actions</TableHead>
+                {/* <TableHead>Commission</TableHead> */}
+                <TableHead>Agent</TableHead>
+                {/* <TableHead>Statut</TableHead> */}
+                <TableHead>Date</TableHead>
+                {/* <TableHead>Actions</TableHead> */}
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredSales.map((sale) => (
                 <TableRow key={sale.id} className="hover:bg-accent/50">
                   <TableCell>
-                    <div className="font-medium text-foreground">{sale.id}</div>
-                    <div className="text-sm text-muted-foreground">{sale.methode}</div>
+                    <div className="font-medium text-foreground">{sale.reference}</div>
+                    {/* <div className="text-sm text-muted-foreground">{sale.methode}</div> */}
                   </TableCell>
                   <TableCell className="font-medium text-foreground">
-                    {sale.client}
+                    {sale.client_details.first_name} {sale.client_details.last_name}
                   </TableCell>
-                  <TableCell className="text-muted-foreground max-w-xs truncate">
+                  {/* <TableCell className="text-muted-foreground max-w-xs truncate">
                     {sale.produit}
-                  </TableCell>
+                  </TableCell> */}
                   <TableCell className="font-bold text-primary">
-                    {sale.montant}
+                    {sale.amount} Fc
                   </TableCell>
-                  <TableCell className="font-medium text-green-600">
+                  {/* <TableCell className="font-medium text-green-600">
                     {sale.commission}
-                  </TableCell>
+                  </TableCell> */}
                   <TableCell className="text-muted-foreground">
-                    {sale.commercial}
+                    {sale.agent_details.first_name} {sale.agent_details.last_name}
                   </TableCell>
-                  <TableCell>
+                  {/* <TableCell>
                     <Badge variant="outline" className={getStatusColor(sale.statut)}>
                       {sale.statut}
                     </Badge>
-                  </TableCell>
+                  </TableCell> */}
                   <TableCell className="text-muted-foreground">
-                    {new Date(sale.dateVente).toLocaleDateString('fr-FR')}
+                    Le {new Date(sale.created_at).toLocaleDateString('fr-FR')}
                   </TableCell>
-                  <TableCell>
+                  {/* <TableCell>
                     <div className="flex space-x-2">
                       <Button 
                         variant="outline" 
@@ -312,7 +301,7 @@ export default function   Sales() {
                         Facture
                       </Button>
                     </div>
-                  </TableCell>
+                  </TableCell> */}
                 </TableRow>
               ))}
             </TableBody>

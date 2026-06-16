@@ -5,8 +5,25 @@ import { RecentActivities } from "@/components/dashboard/recent-activities";
 import { TrendingUp, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import crmHero from "@/assets/crm-hero.jpg";
+import { useEffect, useState } from "react";
+import api from "@/lib/axios";
 
 const Index = () => {
+  const [dashboard, setPaiements] = useState([]);
+  console.log({dashboard})
+  useEffect(()=>{
+    const getPaiements = async () => {
+      await api.get('core/')
+      .then((res)=>{
+        setPaiements(res?.data)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getPaiements();
+  }, []); 
+
   return (
     <div className="p-6 space-y-6 mx-auto">
       {/* Hero Section */}
@@ -37,7 +54,7 @@ const Index = () => {
       </div>
 
       {/* Stats Cards */}
-      <StatsCards />
+      <StatsCards dashboard={dashboard} />
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -46,7 +63,7 @@ const Index = () => {
       </div>
 
       {/* Recent Activities */}
-      <RecentActivities />
+      {/* <RecentActivities /> */}
     </div>
   );
 };
