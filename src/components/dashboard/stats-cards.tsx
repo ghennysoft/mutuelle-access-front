@@ -1,42 +1,43 @@
 import { ArrowUpIcon, ArrowDownIcon, Users, Shield, AlertTriangle, DollarSign } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const stats = [
-  {
-    title: "Clients actifs",
-    value: "2,847",
-    change: "+12.5%",
-    trend: "up",
-    icon: Users,
-    description: "vs mois dernier"
-  },
-  {
-    title: "Polices actives",
-    value: "4,321",
-    change: "+8.3%",
-    trend: "up",
-    icon: Shield,
-    description: "Total des contrats"
-  },
-  {
-    title: "Sinistres en cours",
-    value: "23",
-    change: "-15.2%",
-    trend: "down",
-    icon: AlertTriangle,
-    description: "En traitement"
-  },
-  {
-    title: "CA du mois",
-    value: "€125,400",
-    change: "+22.1%",
-    trend: "up",
-    icon: DollarSign,
-    description: "Objectif atteint"
-  }
-];
 
-export function StatsCards() {
+export function StatsCards({dashboard}) {
+  const stats = [
+    {
+      title: "Clients actifs",
+      value: dashboard['agents']?.length,
+      change: "+12.5%",
+      trend: "up",
+      icon: Users,
+      description: "vs mois dernier"
+    },
+    {
+      title: "Clients",
+      value: dashboard['clients']?.length,
+      change: "+8.3%",
+      trend: "up",
+      icon: Shield,
+      description: "Total des contrats"
+    },
+    {
+      title: "Paiements",
+      value: dashboard['payments']?.length,
+      change: dashboard['payments']?.length,
+      trend: "down",
+      icon: AlertTriangle,
+      description: "En traitement"
+    },
+    // {
+    //   title: "CA du mois",
+    //   value: `${dashboard['payments']?.length} Fc`,
+    //   change: "+22.1%",
+    //   trend: "up",
+    //   icon: DollarSign,
+    //   description: "Objectif atteint"
+    // }
+  ];
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       {stats.map((stat, index) => {

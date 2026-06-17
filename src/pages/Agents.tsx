@@ -16,21 +16,13 @@ import {
 import api from "@/lib/axios";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "PO": return "bg-blue-100 text-blue-800 border-blue-200";
-    case "PNO": return "bg-yellow-100 text-yellow-800 border-yellow-200";
-    case "PN": return "bg-red-100 text-red-800 border-red-200";
-    // case "Chaud": return "bg-orange-100 text-orange-800 border-orange-200";
-    default: return "bg-gray-100 text-gray-800 border-gray-200";
-  }
-};
 
 export default function Agents() { 
   const navigate = useNavigate();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [agents, setAgents] = useState([]);
+  console.log(agents)
   
   useEffect(()=>{
     const getUsers = async () => {
@@ -103,6 +95,7 @@ export default function Agents() {
                 <TableHead>Agent</TableHead>
                 <TableHead>Contact</TableHead>
                 <TableHead>Code agent</TableHead>
+                <TableHead>Genre</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -112,13 +105,13 @@ export default function Agents() {
                   <TableCell>
                     <div className="flex items-center space-x-3">
                       <Avatar className="w-10 h-10">
-                        <AvatarImage src={`/placeholder-avatar-${agent?.id}.jpg`} />
+                        <AvatarImage src={agent?.profile_picture} />
                         <AvatarFallback className="bg-gradient-primary text-primary-foreground">
-                          {agent?.user_details?.first_name?.slice(0,1)}{agent?.user_details?.last_name?.slice(0,1)}
+                          {agent?.first_name?.slice(0,1)}{agent?.last_name?.slice(0,1)}
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <div className="font-medium text-foreground">{agent?.user_details?.first_name}&nbsp;{agent?.user_details?.last_name}</div>
+                        <div className="font-medium text-foreground">{agent?.first_name}&nbsp;{agent?.last_name}</div>
                         <small className="text-muted-foreground">
                           Le&nbsp;{new Date(agent?.created_at).toLocaleDateString('fr-FR')}
                         </small>
@@ -129,13 +122,16 @@ export default function Agents() {
                     <div className="space-y-1">
                       <div className="flex items-center text-sm">
                         <Mail className="w-4 h-4 mr-2 text-muted-foreground" />
-                        {agent?.user_details?.email}
+                        {agent?.email}
                       </div>
                       <div className="flex items-center text-sm">
                         <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
-                        {agent?.user_details?.phone}
+                        {agent?.phoneNumber}
                       </div>
                     </div>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {agent?.gender}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {agent?.agent_id}

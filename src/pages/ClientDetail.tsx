@@ -63,7 +63,6 @@ export default function ClientDetail() {
   }, [id]); 
 
   const [subcription, setSubcription] = useState(null);
-  console.log({subcription});   
   useEffect(()=>{
     const getSubcription = async () => {
       await api.get(`subscriptions/${id}`)
@@ -78,7 +77,6 @@ export default function ClientDetail() {
   }, [id]); 
 
   const [payments, setPayments] = useState(null);
-  console.log({payments});   
   useEffect(()=>{
     const getPayments = async () => {
       await api.get(`payments/${id}`)
@@ -131,7 +129,7 @@ export default function ClientDetail() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Informations principales */}
         <div className="lg:col-span-1 space-y-6">
           <Card className="bg-gradient-secondary border-0 shadow-green">
@@ -200,7 +198,7 @@ export default function ClientDetail() {
         </div>
 
         {/* Polices et sinistres */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-1 space-y-6">
           {/* Polices */}
           <Card className="bg-gradient-secondary border-0 shadow-green">
             <CardHeader>

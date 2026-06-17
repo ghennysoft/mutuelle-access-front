@@ -14,7 +14,7 @@ export default function AgentAdd() {
     setIsLoading(true)
     try {
       await api.post('auth/register/', data);
-      toast.success("Utilisateur créé avec succès!");
+      toast.success("Agent créé avec succès!");
       navigate("/agents")
       setIsLoading(false)
     } catch (error) {

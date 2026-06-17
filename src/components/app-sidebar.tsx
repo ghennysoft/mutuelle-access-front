@@ -30,6 +30,7 @@ const mainItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Agents", url: "/agents", icon: Tags },
   { title: "Clients", url: "/clients", icon: Shield },
+  { title: "Paiements", url: "/sales", icon: DollarSign },
   // { title: "Utilisateurs", url: "/users", icon: Users },
   // { title: "Sinistres", url: "/claims", icon: AlertTriangle },
   // { title: "Prospects", url: "/leads", icon: Phone },
@@ -39,8 +40,8 @@ const mainItems = [
 const agentItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Clients", url: "/clients", icon: Shield },
-  { title: "Packages", url: "/souscriptions", icon: Tags },
   { title: "Paiements", url: "/sales", icon: DollarSign },
+  // { title: "Packages", url: "/souscriptions", icon: Tags },
   // { title: "Agents", url: "/agents", icon: Users },
   // { title: "Sinistres", url: "/claims", icon: AlertTriangle },
   // { title: "Prospects", url: "/leads", icon: Phone },
@@ -127,7 +128,7 @@ export function AppSidebar() {
             </SidebarGroup>
 
             {/* Analytics */}
-            <SidebarGroup>
+            {/* <SidebarGroup>
               <SidebarGroupLabel className={collapsed ? "sr-only" : "text-muted-foreground text-xs font-medium mb-2"}>
                 Ventes
               </SidebarGroupLabel>
@@ -148,10 +149,10 @@ export function AppSidebar() {
                   ))}
                 </SidebarMenu>
               </SidebarGroupContent>
-            </SidebarGroup>
+            </SidebarGroup> */}
 
             {/* Partners */}
-            <SidebarGroup>
+            {/* <SidebarGroup>
               <SidebarGroupLabel className={collapsed ? "sr-only" : "text-muted-foreground text-xs font-medium mb-2"}>
                 Partenaires
               </SidebarGroupLabel>
@@ -172,7 +173,7 @@ export function AppSidebar() {
                   ))}
                 </SidebarMenu>
               </SidebarGroupContent>
-            </SidebarGroup>
+            </SidebarGroup> */}
 
             {/* System */}
             <SidebarGroup>

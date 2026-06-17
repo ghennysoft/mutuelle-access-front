@@ -42,9 +42,14 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
   const identityRef = useRef();
   const [profile, setProfile] = useState(null);
   const [identity, setIdentity] = useState(null);
+
+  const agent_id = 'MA-'+Math.random().toString().slice(2,7)+'-'
+  +new Date().getFullYear().toString().slice(2);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: initialData || {
+      agent_id: agent_id,
       first_name: "",
       last_name: "",
       email: "",

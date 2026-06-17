@@ -121,7 +121,7 @@ export default function Clients() {
                 <TableHead>Client</TableHead>
                 <TableHead>Contact</TableHead>
                 <TableHead>Adresse</TableHead>
-                <TableHead>Package</TableHead>
+                <TableHead>Genre</TableHead>
                 <TableHead>Actions</TableHead>
                 
               </TableRow>
@@ -162,9 +162,9 @@ export default function Clients() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+                    <div className="flex items-center min-w-40">
                       {client.gender}
-                    </Badge>
+                    </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {new Date(client.created_at).toLocaleDateString('fr-FR')}

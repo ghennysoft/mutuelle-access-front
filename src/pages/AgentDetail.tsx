@@ -1,238 +1,250 @@
+import { useParams, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Edit, Phone, Mail, MapPin, Calendar, User, Shield, FileText } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom"
-import { ArrowLeft, Edit, Phone, Mail, Building, Calendar, Euro, User } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { Progress } from "@/components/ui/progress"
 import api from "@/lib/axios";
 
-// Mock data
-const data = {
-  id: "LEAD-2024-001",
-  name: "Marie Martin",
-  email: "marie.martin@email.com",
-  phone: "+33 1 98 76 54 32",
-  company: "Tech Solutions",
-  source: "Site web",
-  status: "Qualifié",
-  interest: "Auto",
-  budget: 200,
-  notes: "Intéressée par une assurance auto complète pour sa nouvelle voiture. Budget flexible.",
-  dateCreated: "2024-01-20",
-  lastContact: "2024-01-22",
-  score: 85,
-  activities: [
-    { date: "2024-01-22", type: "Appel", description: "Discussion sur les besoins en assurance auto" },
-    { date: "2024-01-21", type: "Email", description: "Envoi de la brochure assurance auto" },
-    { date: "2024-01-20", type: "Formulaire", description: "Demande d'information via le site web" }
-  ]
-}
-
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "Nouveau": return "bg-blue-100 text-blue-800 border-blue-200"
-    case "Contacté": return "bg-yellow-100 text-yellow-800 border-yellow-200"
-    case "Qualifié": return "bg-green-100 text-green-800 border-green-200"
-    case "Converti": return "bg-purple-100 text-purple-800 border-purple-200"
-    case "Perdu": return "bg-red-100 text-red-800 border-red-200"
-    default: return "bg-gray-100 text-gray-800 border-gray-200"
-  }
-}
-
-const getScoreColor = (score: number) => {
-  if (score >= 80) return "text-green-600"
-  if (score >= 60) return "text-yellow-600"
-  return "text-red-600"
-}
 
 export default function AgentDetail() {
-  const { id } = useParams()
-  const [agent, setAgent] = useState([]);
+  const { id } = useParams();
+  const navigate = useNavigate();
 
+  const [agent, setAgent] = useState(null);
+  console.log(agent)
   useEffect(()=>{
     const getAgent = async () => {
-      await api.get('agents/agents/'+id)
-      .then((res)=>{
-        setAgent(res?.data)
-      })
-      .catch((err)=>{
-        console.log(err)
-      })
+      try {
+        await api.get(`auth/profile/`)
+        .then((res)=>{
+          setAgent(res?.data)
+        })
+        .catch((err)=>{
+          console.log(err)
+        })
+      } catch (error) {
+        console.log(error)
+      }
     }
     getAgent();
-  }, []); 
+  }, [id]); 
+
+  const [payments, setPayments] = useState(null);
+  console.log(payments)
+  useEffect(()=>{
+    const getPayments = async () => {
+      try {
+        await api.get(`payments/agent/${id}/`)
+        .then((res)=>{
+          setPayments(res?.data)
+        })
+        .catch((err)=>{
+          console.log(err)
+        })
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    getPayments();
+  }, [id]); 
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "Actif": return "bg-primary/10 text-primary border-primary/20";
+      case "Inactif": return "bg-red-100 text-red-800 border-red-200";
+      case "Suspendu": return "bg-amber-100 text-amber-800 border-amber-200";
+      default: return "bg-muted text-muted-foreground";
+    }
+  };
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+      {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link to="/agents">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Retour
-            </Button>
-          </Link>
+        <div className="flex items-center space-x-4">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => navigate("/agents")}
+            className="border-primary/20 hover:bg-primary/5"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Retour
+          </Button>
           <div>
-            <h1 className="text-3xl font-bold">{agent?.user_details?.first_name} {agent?.user_details?.last_name}</h1>
-            {/* <p className="text-muted-foreground">Prospect {agent?.user_details?.id}</p> */}
+            <h1 className="text-3xl font-bold text-foreground">
+              {agent?.first_name} {agent?.last_name}
+            </h1>
+            <p className="text-muted-foreground">agent ID: {agent?.unique_id}</p>
           </div>
         </div>
-        {/* <Link to={`/agents/${id}/edit`}>
-          <Button>
-            <Edit className="w-4 h-4 mr-2" />
-            Modifier
-          </Button>
-        </Link> */}
+        <Button 
+          // onClick={() => navigate(`/agents/${id}/edit`)}
+          className="bg-gradient-primary shadow-green hover:shadow-glow"
+        >
+          <Edit className="w-4 h-4 mr-2" />
+          Modifier
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <Card>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Informations principales */}
+        <div className="lg:col-span-1 space-y-6">
+          <Card className="bg-gradient-secondary border-0 shadow-green">
             <CardHeader>
-              <CardTitle>Informations générales</CardTitle>
+              <CardTitle className="flex items-center space-x-2">
+                <User className="w-5 h-5 text-primary" />
+                <span>Informations personnelles</span>
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Code agent</label>
-                  <p className="font-medium">
-                    {agent?.agent_id}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Date de création</label>
-                  <p className="font-medium flex items-center gap-2">
-                    <Calendar className="w-4 h-4" />
-                    {new Date(agent?.created_at).toLocaleDateString('fr-FR')}
-                  </p>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Genre</label>
-                  <p className="font-medium flex items-center gap-2">
-                    {agent?.user_details?.gender==='F'&&'Femme'}
-                    {agent?.user_details?.gender==='M'&&'Homme'}
-                    {agent?.user_details?.gender==='A'&&'Autre'}
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                {/* <div>
-                  <label className="text-sm font-medium text-muted-foreground">Score</label>
-                  <div className="mt-1">
-                    <span className={`font-bold ${getScoreColor(prospect?.score)}`}>
-                      {agent?.user_details?.score}/100
+              <div className="flex gap-5">
+                <img src={agent?.profile_picture} alt="profile picture" width={100} className="" />
+                <div className="flex-1 space-y-2">
+                  {/* <div className="flex items-center space-x-3">
+                    <Mail className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm">{agent?.email}</span>
+                  </div> */}
+                  <div className="flex items-center space-x-3">
+                    <Phone className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm">{agent?.phoneNumber}</span>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <MapPin className="w-4 h-4 text-muted-foreground mt-1" />
+                    <span className="text-sm">{agent?.address}</span>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <Calendar className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm">
+                      Né le {new Date(agent?.date_of_birth).toLocaleDateString('fr-FR')}
                     </span>
                   </div>
-                </div> */}
+                  <div className="pt-2">
+                    <Badge variant="outline" className={getStatusColor(agent?.statut)}>
+                      {agent?.statut}
+                    </Badge>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          {/* <Card>
+          <Card className="bg-gradient-secondary border-0 shadow-green">
             <CardHeader>
               <CardTitle>Notes</CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-sm leading-relaxed">{agent?.user_details?.notes}</p>
-            </CardContent>
-          </Card> */}
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Historique des activités</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {/* <div className="space-y-4">
-                {agent?.user_details?.activities.map((activity, index) => (
-                  <div key={index} className="flex items-start gap-3 p-3 border rounded-lg">
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                      {activity.type === "Appel" && <Phone className="w-4 h-4" />}
-                      {activity.type === "Email" && <Mail className="w-4 h-4" />}
-                      {activity.type === "Formulaire" && <User className="w-4 h-4" />}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-medium">{activity.type}</span>
-                        <span className="text-sm text-muted-foreground">
-                          {new Date(activity.date).toLocaleDateString('fr-FR')}
-                        </span>
-                      </div>
-                      <p className="text-sm text-muted-foreground mt-1">{activity.description}</p>
-                    </div>
-                  </div>
-                ))}
-              </div> */}
+            <CardContent className="space-y-4">
+              <div className="flex items-center space-x-3">
+                <span className="text-sm">Contact d'urgence : </span>
+                <span className="text-sm"><b>{agent?.emergency_contact}</b></span>
+              </div>
+              <div className="flex items-start space-x-3">
+                <span className="text-sm">Numéro de téléphone : </span>
+                <span className="text-sm"><b>{agent?.emergency_phoneNumber}</b></span>
+              </div>
+              <div className="flex items-center space-x-3">
+                <span className="text-sm">Type de relation : </span>
+                <span className="text-sm"><b>{agent?.emergency_relation}</b></span>
+              </div>
+              <div className="pt-2">
+                <Badge variant="outline" className={getStatusColor(agent?.statut)}>
+                  {agent?.statut}
+                </Badge>
+              </div>
             </CardContent>
           </Card>
         </div>
 
-        <div className="space-y-6">
-          <Card>
+        {/* Polices et sinistres */}
+        <div className="lg:col-span-1 space-y-6">
+          {/* Polices */}
+          <Card className="bg-gradient-secondary border-0 shadow-green">
             <CardHeader>
-              <CardTitle>Contact</CardTitle>
+              <CardTitle className="flex items-center space-x-2">
+                <Shield className="w-5 h-5 text-primary" />
+                <span>Historique de paiements</span>
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <h4 className="font-medium">{agent?.user_details?.first_name} {agent?.user_details?.last_name}</h4>
-                <div className="space-y-2 mt-2">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Mail className="w-4 h-4" />
-                    {agent?.user_details?.email}
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Phone className="w-4 h-4" />
-                    {agent?.user_details?.phone}
-                  </div>
-                  {/* {agent?.user_details?.company && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Building className="w-4 h-4" />
-                      {agent?.user_details?.company}
-                    </div>
-                  )} */}
-                </div>
-              </div>
-              <Separator />
-              <div className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full">
-                  <Phone className="w-4 h-4 mr-2" />
-                  Appeler
-                </Button>
-                <Button variant="outline" size="sm" className="w-full">
-                  <Mail className="w-4 h-4 mr-2" />
-                  Envoyer un email
-                </Button>
-              </div>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Référence</TableHead>
+                    <TableHead>Méthode</TableHead>
+                    <TableHead>Montant</TableHead>
+                    <TableHead>Date</TableHead>
+                    {/* <TableHead>Statut</TableHead> */}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {payments?.map((payment) => (
+                    <TableRow key={payment.id}>
+                      <TableCell className="font-medium">{payment.reference}</TableCell>
+                      <TableCell>{payment.method}</TableCell>
+                      <TableCell>{payment.amount} Fc</TableCell>
+                      <TableCell className="text-sm">
+                        Le {new Date(payment.created_at).toLocaleDateString('fr-FR')}
+                      </TableCell>
+                      {/* <TableCell>
+                        <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+                          {payment.statut}
+                        </Badge>
+                      </TableCell> */}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </CardContent>
           </Card>
 
-          {/* <Card>
+          {/* Sinistres */}
+          {/* <Card className="bg-gradient-secondary border-0 shadow-green">
             <CardHeader>
-              <CardTitle>Score de qualification</CardTitle>
+              <CardTitle className="flex items-center space-x-2">
+                <FileText className="w-5 h-5 text-primary" />
+                <span>Sinistres</span>
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="text-center">
-                <div className={`text-3xl font-bold ${getScoreColor(prospect?.score)}`}>
-                  {agent?.user_details?.score}/100
-                </div>
-                <Progress value={agent?.user_details?.score} className="mt-2" />
-              </div>
-              <div className="text-sm text-muted-foreground">
-                <p>Score basé sur :</p>
-                <ul className="list-disc list-inside mt-1 space-y-1">
-                  <li>Engagement (+30)</li>
-                  <li>Budget adéquat (+25)</li>
-                  <li>Besoin identifié (+20)</li>
-                  <li>Timeline claire (+10)</li>
-                </ul>
-              </div>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Numéro</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Montant</TableHead>
+                    <TableHead>Statut</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {agentClaims.map((claim) => (
+                    <TableRow key={claim.numero}>
+                      <TableCell className="font-medium">{claim.numero}</TableCell>
+                      <TableCell>{claim.type}</TableCell>
+                      <TableCell>{new Date(claim.date).toLocaleDateString('fr-FR')}</TableCell>
+                      <TableCell>{claim.montant}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-200">
+                          {claim.statut}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </CardContent>
           </Card> */}
         </div>
       </div>
     </div>
-  )
+  );
 }
