@@ -31,7 +31,7 @@ const mainItems = [
   { title: "Agents", url: "/agents", icon: Tags },
   { title: "Clients", url: "/clients", icon: Shield },
   { title: "Paiements", url: "/sales", icon: DollarSign },
-  // { title: "Utilisateurs", url: "/users", icon: Users },
+  { title: "Utilisateurs", url: "/users", icon: Users },
   // { title: "Sinistres", url: "/claims", icon: AlertTriangle },
   // { title: "Prospects", url: "/leads", icon: Phone },
   // { title: "Agenda", url: "/schedule", icon: Calendar },

@@ -1,260 +1,413 @@
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import * as z from "zod"
-import { Button } from "@/components/ui/button"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useNavigate } from "react-router-dom";
+import api from "@/lib/axios"
+import { toast } from "sonner"
+import { Badge } from "@/components/ui/badge";
+import { Search, Plus, Heart, Brain, Eye, Bone, Activity, Stethoscope } from "lucide-react";
 
-const formSchema = z.object({
-  first_name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
-  last_name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
-  role: z.string().min(1, "Le role est requis"),
-  agent_id: z.string().min(1, "L'agent id est requis"),
-  email: z.string().optional(),
-  phoneNumber: z.string().min(10, "Le numéro de téléphone doit contenir au moins 10 caractères"),
-  gender: z.string().min(1, "Le genre est requis"),
-  address: z.string().min(1, "L'adresse est requise"),
-  date_of_birth: z.string().min(1, "La date de naissance est requise"),
-  password: z.string().optional(),
-  confirmPassword: z.string().optional(),
-  // profile_picture: z.string().optional(),
-  // identity_card: z.string().optional(),
-}).refine((data) => {
-  // Valider que si un mot de passe est fourni, il doit être confirmé
-  if (data.password || data.confirmPassword) {
-    return data.password === data.confirmPassword;
-  }
-  return true;
-}, {
-  message: "Les mots de passe ne correspondent pas",
-  path: ["confirmPassword"],
-});
+interface AgentFormData {
+  agent_id: string;
+  email: string;
+  user: string;
+  first_name: string;
+  last_name: string;
+  phone_number: string;
 
-interface AgentFormProps {
-  initialData?: any
-  onSubmit: (data: z.infer<typeof formSchema>) => void
-  isLoading?: boolean
+  address: string;
+  date_of_birth: string;
+  gender: string;
+  profile_picture: string;
+  identity_card: string;
+  identity_card_type: string;
+
+  emergency_contact: string;
+  emergency_relation: string;
+  emergency_phone_number: string;
+  created_by: string;
+
+  role: string;
+  password: string;
+  confirmPassword: string;
 }
 
-export function AgentForm({ initialData, onSubmit, isLoading }: AgentFormProps) {
-  const profileRef = useRef();
-  const identityRef = useRef();
-  const [profile, setProfile] = useState(null);
-  const [identity, setIdentity] = useState(null);
-  const agentId = 'AG-'+Math.random().toString().slice(2,7)+new Date().getFullYear().toString().slice(2);
+interface AgentFormProps {
+  initialData?: AgentFormData;
+  isEdit?: boolean;
+}
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+const getIcon = (iconName: string) => {
+  const icons = {
+    Heart: Heart,
+    Brain: Brain,
+    Eye: Eye,
+    Bone: Bone,
+    Activity: Activity,
+    Stethoscope: Stethoscope,
+  };
+  return icons[iconName as keyof typeof icons] || Activity;
+};
+
+export function AgentForm({ initialData, isEdit = false }: AgentFormProps) {
+  const navigate = useNavigate()
+  const user = JSON.parse(localStorage.getItem('user'))?.id;
+  
+  const [isLoading, setIsLoading] = useState(false);
+
+  const form = useForm<AgentFormData>({
+    mode: 'onBlur', // ou 'onChange'
     defaultValues: initialData || {
+      agent_id: "",
+      email: "",
+      user: "",
       first_name: "",
       last_name: "",
-      email: "",
-      phoneNumber: "",
-      gender: "",
+      phone_number: "",
+
       address: "",
       date_of_birth: "",
+      gender: "",
+      profile_picture: null,
+      identity_card_type: "",
+      identity_card: null,
+
+      emergency_contact: "",
+      emergency_relation: "",
+      emergency_phone_number: "",
+      created_by: "",
+
+      role: "agent",
       password: "",
       confirmPassword: "",
-      role: "agent",
-      agent_id: agentId,
-      // profile_picture: null,
-      // identity_card: null,
-    },
-  })
-
-  // Réinitialise le formulaire quand initialData change
-  useEffect(() => {
-    if (initialData) {
-      form.reset(initialData);
     }
-  }, [initialData, form]);
+  });
 
+  // Gérer le changement de fichier
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    form.setValue("profile_picture", file, { shouldValidate: true });
+  };
+
+  // Gérer le changement de fichier
+  const handleCardChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    form.setValue("identity_card", file, { shouldValidate: true });
+  };
+
+  const month = new Date().getUTCMonth().toString().length < 2 ? '0'+(Number(new Date().getUTCMonth().toString())+1) : Number(new Date().getUTCMonth().toString())+1
+  const agent_id = 'AG-'+month+'-'+new Date().getFullYear().toString().slice(2)+'-'+Math.random().toString().slice(2,7);
+
+  const onSubmit = async (data: AgentFormData) => {
+    setIsLoading(true)
+    try {// Créer un FormData pour envoyer les fichiers
+      const formData = new FormData()
+      
+      // Ajouter tous les champs
+      Object.keys(data).forEach(key => {
+        // Ajouter les fichiers s'ils existent
+        if (data[key]) {
+          formData.append(key, data[key])
+        }
+      })
+      const userData = {
+        first_name: formData.get('first_name'),
+        last_name: formData.get('last_name'),
+        email: formData.get('email'),
+        role: formData.get('role'),
+        password: formData.get('password'),
+        confirmPassword: formData.get('confirmPassword'),
+      }
+
+      if(userData.password !== userData.confirmPassword){
+        return console.log("Les mots de passe ne sont pas les même");
+      }
+
+      const resp = await api.post('auth/register/', userData, { 
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      
+      if(resp.status === 201) {
+        formData.append('agent_id', agent_id)
+        formData.append('created_by', user)
+        formData.append('user', resp.data.user.id)
+
+        const res = await api.post('agents/agents/', formData, { 
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        });
+        console.log(res.data);
+      }
+      
+      toast.success("Agent créé avec succès!");
+      navigate("/agents")
+    } catch (error) {
+      toast.error("Une erreur est survenu!");
+      console.log(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
-    <Card>
-      {/* <CardHeader>
-        <CardTitle>{initialData ? "Modifier l'agent" : "Nouvel agent"}</CardTitle>
-        <CardDescription>
-          {initialData ? "Modifiez les informations de l'agent" : "Ajoutez un nouvel agent dans le système"}
-        </CardDescription>
-      </CardHeader> */}
-      <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="first_name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Prénom</FormLabel>
-                    <FormControl>
-                      <Input value={'yes'} placeholder="" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="last_name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nom</FormLabel>
-                    <FormControl>
-                      <Input placeholder="" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="phoneNumber"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Téléphone</FormLabel>
-                    <FormControl>
-                      <Input placeholder="" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
-              <FormField
-                control={form.control}
-                name="address"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Adresse</FormLabel>
-                    <FormControl>
-                      <Input placeholder="" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="gender"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Genre</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+    <div className="p-6 max-w-4xl mx-auto">
+      <Card className="bg-gradient-secondary border-0 shadow-green">
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <CardHeader>
+                <CardTitle>Informations de l'agent</CardTitle>
+              </CardHeader>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="first_name"
+                  rules={{ required: "Le prénom est requis" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Prénom</FormLabel>
                       <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Sélectionnez votre genre" />
-                        </SelectTrigger>
+                        <Input placeholder="Prénom" {...field} />
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="M">Homme</SelectItem>
-                        <SelectItem value="F">Femme</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="date_of_birth"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Date de naissance</FormLabel>
-                    <FormControl>
-                      <Input type="date" placeholder="" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="last_name"
+                  rules={{ required: "Le nom est requis" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nom</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Nom" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="email"
+                  rules={{ required: "L'email est requis" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="phone_number"
+                  rules={{ required: "Le numéro de téléphone est requis" }} 
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Numéro de téléphone</FormLabel>
+                      <FormControl>
+                        <Input placeholder="+243 xxx xxx xxx" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            {!initialData && <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Mot de passe</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="confirmPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Confirmation mot de passe</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {/* <FormField
-                control={form.control}
-                name="profile_picture"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Photo de profile</FormLabel>
-                    <FormControl>
-                      <Input type="file" {...field} onChange={e=>{field.name = e.target.files[0]}} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="identity_card"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Carte d'identité</FormLabel>
-                    <FormControl>
-                      <Input type="file" {...field} onChange={e=>{field.name = e.target.files[0]}}  />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              /> */}
-            </div>} 
+                <FormField
+                  control={form.control}
+                  name="address"
+                  rules={{ required: "L'adresse est requise" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Adresse</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Votre adresse" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <Button type="submit" disabled={isLoading} className="w-full">
-              {isLoading ? "Enregistrement..." : initialData ? "Mettre à jour" : "Enregistrer l'agent"}
-            </Button>
-          </form>
-        </Form>
-      </CardContent>
-    </Card>
-  )
+                <FormField
+                  control={form.control}
+                  name="gender"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Genre</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Sélectionnez votre genre" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="M">Homme</SelectItem>
+                          <SelectItem value="F">Femme</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="date_of_birth"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date de naissance</FormLabel>
+                      <FormControl>
+                        <Input type="date" placeholder="" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="profile_picture"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Photo de profile</FormLabel>
+                      <FormControl>
+                        <Input type="file" onChange={handleFileChange} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="identity_card_type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Types de carte</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Sélectionnez votre types de carte" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="electeur">Carte d'électeur</SelectItem>
+                          <SelectItem value="passport">Passeport</SelectItem>
+                          <SelectItem value="permis">Permis de conduire</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="identity_card"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Photo de la carte d'identité</FormLabel>
+                      <FormControl>
+                        <Input type="file" onChange={handleCardChange}  />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="emergency_contact"
+                  rules={{ required: "Le contact d'urgence est requise" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Contact d'urgence</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="emergency_phone_number"
+                  rules={{ required: "Le numéro de téléphone d'urgence est requise" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Numéro de téléphone d'urgence</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="emergency_relation"
+                  rules={{ required: "Le type de rélation d'urgence est requise" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Type de rélation d'urgence</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="password"
+                  rules={{ required: "Le mot de passe est requis" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Mot de passe</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="confirmPassword"
+                  rules={{ required: "La confirmation du mot de passe est requis" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Confirmer le mot de passe</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              
+              <Button type="submit" disabled={isLoading} className="w-full">
+                {isLoading ? "Enregistrement..." : initialData ? "Mettre à jour" : "Enregistrer"}
+              </Button>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }

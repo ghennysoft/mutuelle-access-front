@@ -2,7 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Edit, Phone, Mail, MapPin, Calendar, User, Shield, FileText } from "lucide-react";
+import { ArrowLeft, Edit, Phone, MapPin, Calendar, User, Shield, GemIcon, IdCard } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -15,77 +15,44 @@ import { useEffect, useState } from "react";
 import api from "@/lib/axios";
 
 
-const clientPolicies = [
-  {
-    numero: "AUTO-2024-001",
-    type: "Auto",
-    prime: "1,250€",
-    statut: "Active",
-    debut: "2024-01-01",
-    fin: "2024-12-31"
-  },
-  {
-    numero: "HAB-2024-015",
-    type: "Habitation",
-    prime: "850€",
-    statut: "Active",
-    debut: "2024-01-01",
-    fin: "2024-12-31"
-  }
-];
-
-const clientClaims = [
-  {
-    numero: "SIN-2024-045",
-    type: "Auto",
-    date: "2024-11-15",
-    montant: "2,500€",
-    statut: "En cours"
-  }
-];
-
 export default function ClientDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
 
   const [client, setClient] = useState(null);
+  console.log({client})
   useEffect(()=>{
     const getClient = async () => {
-      await api.get(`clients/clients/${id}`)
-      .then((res)=>{
-        setClient(res?.data)
-      })
-      .catch((err)=>{
-        console.log(err)
-      })
+      try {
+        await api.get(`clients/clients/${id}`)
+        .then((res)=>{
+          setClient(res?.data)
+        })
+        .catch((err)=>{
+          console.log(err)
+        })
+      } catch (error) {
+        console.log(error)
+      }
     }
     getClient();
   }, [id]); 
 
-  const [subcription, setSubcription] = useState(null);
-  useEffect(()=>{
-    const getSubcription = async () => {
-      await api.get(`subscriptions/${id}`)
-      .then((res)=>{
-        setSubcription(res?.data)
-      })
-      .catch((err)=>{
-        console.log(err)
-      })
-    }
-    getSubcription();
-  }, [id]); 
-
   const [payments, setPayments] = useState(null);
+  console.log(payments)
   useEffect(()=>{
     const getPayments = async () => {
-      await api.get(`payments/${id}`)
-      .then((res)=>{
-        setPayments(res?.data)
-      })
-      .catch((err)=>{
-        console.log(err)
-      })
+      try {
+        await api.get(`payments/client/${id}/`)
+        .then((res)=>{
+          setPayments(res?.data)
+        })
+        .catch((err)=>{
+          console.log(err)
+        })
+      } catch (error) {
+        console.log(error)
+      }
     }
     getPayments();
   }, [id]); 
@@ -117,7 +84,7 @@ export default function ClientDetail() {
             <h1 className="text-3xl font-bold text-foreground">
               {client?.first_name} {client?.last_name}
             </h1>
-            <p className="text-muted-foreground">Client ID: {client?.unique_id}</p>
+            <p className="text-muted-foreground">client ID: {client?.client_id}</p>
           </div>
         </div>
         <Button 
@@ -141,15 +108,17 @@ export default function ClientDetail() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex gap-5">
-                <img src={client?.profile_picture} alt="profile picture" width={100} className="" />
+                <div>
+                  <img src={client?.profile_picture} alt="profile picture" width={100} className="" />
+                </div>
                 <div className="flex-1 space-y-2">
-                  {/* <div className="flex items-center space-x-3">
-                    <Mail className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm">{client?.email}</span>
-                  </div> */}
+                  <div className="flex items-center space-x-3">
+                    <GemIcon className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm">{client?.gender==='F'?'Femme':'Homme'}</span>
+                  </div>
                   <div className="flex items-center space-x-3">
                     <Phone className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm">{client?.phoneNumber}</span>
+                    <span className="text-sm">{client?.phone_number}</span>
                   </div>
                   <div className="flex items-start space-x-3">
                     <MapPin className="w-4 h-4 text-muted-foreground mt-1" />
@@ -160,6 +129,17 @@ export default function ClientDetail() {
                     <span className="text-sm">
                       Né le {new Date(client?.date_of_birth).toLocaleDateString('fr-FR')}
                     </span>
+                  </div>
+                  <div>
+                    <div className="flex items-center space-x-3 mb-3">
+                      <IdCard className="w-4 h-4 text-muted-foreground" />
+                      <span className="text-sm">
+                        {client?.identity_card_type === 'electeur' && "Carte d'électeur"}
+                        {client?.identity_card_type === 'passport' && "Passport"}
+                        {client?.identity_card_type === 'permis' && "Permis de conduire"}
+                      </span>
+                    </div>
+                    <img src={client?.identity_card} alt={client?.identity_card_type} width={300} />
                   </div>
                   <div className="pt-2">
                     <Badge variant="outline" className={getStatusColor(client?.statut)}>
@@ -182,7 +162,7 @@ export default function ClientDetail() {
               </div>
               <div className="flex items-start space-x-3">
                 <span className="text-sm">Numéro de téléphone : </span>
-                <span className="text-sm"><b>{client?.emergency_phoneNumber}</b></span>
+                <span className="text-sm"><b>{client?.emergency_phone_number}</b></span>
               </div>
               <div className="flex items-center space-x-3">
                 <span className="text-sm">Type de relation : </span>

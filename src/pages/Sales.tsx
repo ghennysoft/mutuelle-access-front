@@ -29,10 +29,10 @@ const getStatusColor = (status: string) => {
 };
 
 export default function   Sales() {
+  const user = JSON.parse(localStorage.getItem('user'))?.id;
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [paiements, setPaiements] = useState([]);
-  console.log({paiements})
   useEffect(()=>{
     const getPaiements = async () => {
       await api.get('payments/payments/')
@@ -46,10 +46,30 @@ export default function   Sales() {
     getPaiements();
   }, []);  
 
-  const filteredSales = paiements.filter(sale =>
-    sale.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    sale.produit.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    sale.commercial.toLowerCase().includes(searchTerm.toLowerCase())
+
+  const [agent, setAgent] = useState(null);
+  useEffect(()=>{
+    const getAgent = async () => {
+      try {
+        await api.get(`agents/${user}`)
+        .then((res)=>{
+          setAgent(res?.data)
+        })
+        .catch((err)=>{
+          console.log(err)
+        })
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    getAgent();
+  }, [user]);
+
+
+  const filteredSales = paiements?.filter(sale =>
+    sale?.client?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    sale?.agent?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+    sale?.reference?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
 
   const totalVentes = paiements.filter(s => s.statut === "Finalisée").length;
@@ -67,6 +87,9 @@ export default function   Sales() {
         <div>
           <h1 className="text-3xl font-bold text-foreground">Suivi des ventes</h1>
           <p className="text-muted-foreground">Gérez votre pipeline commercial et vos performances</p>
+          <Badge variant="outline" className="bg-blue-400 text-white">
+            Solde disponible : {agent?.solde ? agent?.solde+' Fc' : 0+' Fc' }
+          </Badge>
         </div>
         <Button 
           className="bg-gradient-primary shadow-green hover:shadow-glow"
@@ -246,33 +269,33 @@ export default function   Sales() {
             </TableHeader>
             <TableBody>
               {filteredSales.map((sale) => (
-                <TableRow key={sale.id} className="hover:bg-accent/50">
+                <TableRow key={sale?.id} className="hover:bg-accent/50">
                   <TableCell>
-                    <div className="font-medium text-foreground">{sale.reference}</div>
-                    {/* <div className="text-sm text-muted-foreground">{sale.methode}</div> */}
+                    <div className="font-medium text-foreground">{sale?.reference}</div>
+                    {/* <div className="text-sm text-muted-foreground">{sale?.methode}</div> */}
                   </TableCell>
                   <TableCell className="font-medium text-foreground">
-                    {sale.client_details.first_name} {sale.client_details.last_name}
+                    {sale?.client_details?.first_name} {sale?.client_details?.last_name}
                   </TableCell>
                   {/* <TableCell className="text-muted-foreground max-w-xs truncate">
-                    {sale.produit}
+                    {sale?.produit}
                   </TableCell> */}
                   <TableCell className="font-bold text-primary">
-                    {sale.amount} Fc
+                    {sale?.amount} Fc
                   </TableCell>
                   {/* <TableCell className="font-medium text-green-600">
-                    {sale.commission}
+                    {sale?.commission}
                   </TableCell> */}
                   <TableCell className="text-muted-foreground">
-                    {sale.agent_details.first_name} {sale.agent_details.last_name}
+                    {sale?.agent_details?.first_name} {sale?.agent_details?.last_name}
                   </TableCell>
                   {/* <TableCell>
-                    <Badge variant="outline" className={getStatusColor(sale.statut)}>
-                      {sale.statut}
+                    <Badge variant="outline" className={getStatusColor(sale?.statut)}>
+                      {sale?.statut}
                     </Badge>
                   </TableCell> */}
                   <TableCell className="text-muted-foreground">
-                    Le {new Date(sale.created_at).toLocaleDateString('fr-FR')}
+                    Le {new Date(sale?.created_at).toLocaleDateString('fr-FR')}
                   </TableCell>
                   {/* <TableCell>
                     <div className="flex space-x-2">

@@ -22,11 +22,10 @@ export default function Agents() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [agents, setAgents] = useState([]);
-  console.log(agents)
   
   useEffect(()=>{
     const getUsers = async () => {
-      await api.get('auth/users/')
+      await api.get('agents/agents/')
       .then((res)=>{
         setAgents(res?.data?.results)
       })
@@ -49,7 +48,7 @@ export default function Agents() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Gestion des agents</h1>
-          <p className="text-muted-foreground">Suivez et convertissez vos agent en clients</p>
+          <p className="text-muted-foreground">Suivez tous vos agents</p>
         </div>
         <Link to="/agents/add">
           <Button className="bg-gradient-primary shadow-green hover:shadow-glow">
@@ -85,7 +84,7 @@ export default function Agents() {
         <CardHeader>
           <CardTitle className="text-foreground">Liste des agents</CardTitle>
           <CardDescription className="text-muted-foreground">
-            {filteredAgent?.length} prospect(s) trouvé(s)
+            {filteredAgent?.length} agent(s) trouvé(s)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -95,7 +94,7 @@ export default function Agents() {
                 <TableHead>Agent</TableHead>
                 <TableHead>Contact</TableHead>
                 <TableHead>Code agent</TableHead>
-                <TableHead>Genre</TableHead>
+                {/* <TableHead>Genre</TableHead> */}
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -126,20 +125,20 @@ export default function Agents() {
                       </div>
                       <div className="flex items-center text-sm">
                         <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
-                        {agent?.phoneNumber}
+                        {agent?.phone_number}
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  {/* <TableCell className="text-muted-foreground">
                     {agent?.gender}
-                  </TableCell>
+                  </TableCell> */}
                   <TableCell className="text-muted-foreground">
                     {agent?.agent_id}
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">
                       {/* <Button variant="outline" size="sm" className="hover:bg-primary/5">
-                        <Phone className="w-4 h-4" />
+                        <Phone className="w-4 h-4" /> 
                       </Button> */}
                       <Link to={`/agents/${agent?.id}`}>
                         <Button variant="outline" size="sm" className="hover:bg-primary/5">

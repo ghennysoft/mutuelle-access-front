@@ -30,7 +30,7 @@ export default function Users() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [users, setUsers] = useState([]);
-  
+  console.log(users);
   useEffect(()=>{
     const getUsers = async () => {
       await api.get('auth/users/')
@@ -134,13 +134,10 @@ export default function Users() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Noms</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>Genre</TableHead>
-                <TableHead>Date de naissance</TableHead>
-                <TableHead>Adresse</TableHead>
+                <TableHead>Nom</TableHead>
+                <TableHead>Email</TableHead>
                 <TableHead>Rôle</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead>Date</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -166,24 +163,6 @@ export default function Users() {
                         <Mail className="w-4 h-4 mr-2 text-muted-foreground" />
                         {user?.email}
                       </div>
-                      <div className="flex items-center text-sm">
-                        <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
-                        {user?.phone}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {user?.gender==='F'&&'Femme'}
-                    {user?.gender==='M'&&'Homme'}
-                    {user?.gender==='A'&&'Autre'}
-                  </TableCell>
-                  <TableCell>
-                    {new Date(user?.created_at).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center min-w-32">
-                      <MapPin className="w-4 h-4 mr-2 text-muted-foreground" />
-                      {user?.address}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -192,6 +171,9 @@ export default function Users() {
                     </Badge>
                   </TableCell>
                   <TableCell>
+                    {new Date(user?.created_at).toLocaleDateString()}
+                  </TableCell>
+                  {/* <TableCell>
                     <div className="flex space-x-2">
                       <Button 
                         variant="outline" 
@@ -210,7 +192,7 @@ export default function Users() {
                         Modifier
                       </Button>
                     </div>
-                  </TableCell>
+                  </TableCell> */}
                 </TableRow>
               ))}
             </TableBody>

@@ -12,40 +12,77 @@ export function SaleForm() {
   const user = JSON.parse(localStorage.getItem('user'))?.id;
   const navigate = useNavigate();
 
-  const [sub, setSub] = useState(null);
-  console.log(sub);
-    
+  const [agent, setAgent] = useState(null);
   useEffect(()=>{
-    const getSub = async () => {
-      await api.get(`subscriptions/subscriptions/${user}`) 
-      .then((res)=>{
-        setSub(res?.data)
-      })
-      .catch((err)=>{
-        console.log(err)
-      })
+    const getAgent = async () => {
+      try {
+        await api.get(`agents/${user}`)
+        .then((res)=>{
+          setAgent(res?.data)
+        })
+        .catch((err)=>{
+          console.log(err)
+        })
+      } catch (error) {
+        console.log(error)
+      }
     }
-    getSub();
-  }, [user]); 
+    getAgent();
+  }, [user]);
+
+  // const [sub, setSub] = useState(null);    
+  // useEffect(()=>{
+  //   const getSub = async () => {
+  //     await api.get(`subscriptions/subscriptions/${user}`) 
+  //     .then((res)=>{
+  //       setSub(res?.data)
+  //     })
+  //     .catch((err)=>{
+  //       console.log(err)
+  //     })
+  //   }
+  //   getSub();
+  // }, [user]); 
 
   const [isLoading, setIsLoading] = useState(false)
+  const reference = 'PM-'+Math.random().toString().slice(2,9);
   const [formData, setFormData] = useState({
+    reference: reference,
     client: "",
     subscription: "",
     amount: 0,
     agent: user,
+    created_by: user,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true)
     try {
-      const res = await api.post('payments/payments/', {
+      const resp = await api.post('payments/payments/', {
+        reference: formData.reference, 
+        created_by: formData.created_by, 
         client: formData.client, 
         subscription: formData.subscription, 
         amount: formData.amount,
         agent : formData.agent, 
       }); 
+
+      if(resp.status === 201) {
+        const res = await api.post('payments/payment-history/', {
+          agent : formData.agent, 
+          action: 'PAYMENT', 
+          amount: formData.amount,
+          old_solde: parseFloat(agent.solde),
+          new_solde: parseFloat(agent.solde) - formData.amount,
+          reference: resp.data.id,
+        });
+
+        const res2 = await api.patch(`agents/agents/${agent.id}/`, {
+          solde: parseFloat(agent.solde) - formData.amount,
+        });
+        agent.solde = parseFloat(agent.solde) - formData.amount;
+      }
       
       toast.success("Paiement éffectué avec succès!");
       navigate("/sales")
@@ -110,9 +147,16 @@ export function SaleForm() {
               >
                 Annuler
               </Button>
-              <Button type="submit">
-                Enregistrer
-              </Button>
+              
+              {
+                isLoading
+                ? <Button disabled={true}>
+                  Enregistrement en cours...
+                </Button>
+                : <Button type="submit">
+                  Enregistrer
+                </Button>
+              }
             </div>
           </form>
         </CardContent>

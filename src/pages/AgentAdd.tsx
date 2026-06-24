@@ -26,7 +26,7 @@ export default function AgentAdd() {
   return (
     <div className="container mx-auto p-6 max-w-4xl">
       <div className="flex items-center gap-4 mb-6">
-        <Link to="/claims">
+        <Link to="/agents">
           <Button variant="outline" size="sm">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Retour
@@ -38,7 +38,8 @@ export default function AgentAdd() {
         </div>
       </div>
 
-      <AgentForm onSubmit={handleSubmit} isLoading={isLoading} />
+      {/* <AgentForm onSubmit={handleSubmit} isLoading={isLoading} /> */}
+      <AgentForm />
     </div>
   )
 }

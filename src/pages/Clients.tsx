@@ -139,7 +139,7 @@ export default function Clients() {
                       </Avatar>
                       <div className="min-w-20">
                         <div className="font-medium text-foreground">{client.first_name} {client.last_name}</div>
-                        <div className="text-sm text-muted-foreground">{client.unique_id}</div>
+                        <div className="text-sm text-muted-foreground">{client.client_id}</div>
                       </div>
                     </div>
                   </TableCell>
@@ -151,7 +151,7 @@ export default function Clients() {
                       </div> */}
                       <div className="flex items-center text-sm">
                         <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
-                        {client.phoneNumber}
+                        {client.phone_number}
                       </div>
                     </div>
                   </TableCell>
@@ -162,8 +162,8 @@ export default function Clients() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center min-w-40">
-                      {client.gender}
+                    <div className="flex items-center min-w-24">
+                      {client?.gender==='F'?'Femme':'Homme'}
                     </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
@@ -179,14 +179,14 @@ export default function Clients() {
                       >
                         Voir
                       </Button>
-                      <Button 
+                      {/* <Button 
                         variant="outline" 
                         size="sm" 
                         onClick={() => navigate(`/clients/${client.id}/edit`)}
                         className="hover:bg-primary/5"
                       >
                         Modifier
-                      </Button>
+                      </Button> */}
                     </div>
                   </TableCell>
                 </TableRow>

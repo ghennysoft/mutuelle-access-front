@@ -12,21 +12,24 @@ import { Badge } from "@/components/ui/badge";
 import { Search, Plus, Heart, Brain, Eye, Bone, Activity, Stethoscope } from "lucide-react";
 
 interface ClientFormData {
-  unique_id: string;
+  client_id: string;
   first_name: string;
   last_name: string;
-  created_by: string;
-  phoneNumber: string;
-  address: string;
-  emergency_contact: string;
-  emergency_relation: string;
-  emergency_phoneNumber: string;
+  phone_number: string;
   date_of_birth: string;
   gender: string;
+  address: string;
+
   profile_picture: string;
   identity_card: string;
   identity_card_type: string;
+
+  emergency_contact: string;
+  emergency_relation: string;
+  emergency_phone_number: string;
+
   package: object;
+  created_by: string;
 }
 
 interface ClientFormProps {
@@ -63,27 +66,30 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
       })
     }
     getPackages();
-  }, []); 
+  }, []);
 
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<ClientFormData>({
     mode: 'onBlur', // ou 'onChange'
     defaultValues: initialData || {
-      unique_id: "",
+      client_id: "",
       first_name: "",
       last_name: "",
-      created_by: "",
-      phoneNumber: "",
+      phone_number: "",
       address: "",
-      identity_card_type: "",
-      emergency_contact: "",
-      emergency_relation: "",
-      emergency_phoneNumber: "",
       date_of_birth: "",
       gender: "",
+      
       profile_picture: null,
       identity_card: null,
+      identity_card_type: "",
+
+      emergency_contact: "",
+      emergency_relation: "",
+      emergency_phone_number: "",
+      
+      created_by: user,
     }
   });
 
@@ -100,8 +106,7 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
   };
 
   const month = new Date().getUTCMonth().toString().length < 2 ? '0'+(Number(new Date().getUTCMonth().toString())+1) : Number(new Date().getUTCMonth().toString())+1
-  const unique_id = 'MA-'+Math.random().toString().slice(2,7)+'-'
-  +month+'-'+new Date().getFullYear().toString().slice(2);
+  const client_id = 'MA-'+month+'-'+new Date().getFullYear().toString().slice(2)+'-'+Math.random().toString().slice(2,7);
 
   const onSubmit = async (data: ClientFormData) => {
     setIsLoading(true)
@@ -116,7 +121,7 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
         }
       })
 
-      formData.append('unique_id', unique_id)
+      formData.append('client_id', client_id)
       // MODIFIÉ: Utilisez une valeur réelle pour added_by
       // Ici, vous devriez récupérer l'ID de l'utilisateur connecté
       formData.append('created_by', user)
@@ -194,13 +199,13 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
                 />
                 <FormField
                   control={form.control}
-                  name="phoneNumber"
+                  name="phone_number"
                   rules={{ required: "Le numéro de téléphone est requis" }} 
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Numéro de téléphone</FormLabel>
                       <FormControl>
-                        <Input placeholder="+243 000 000 000" {...field} />
+                        <Input placeholder="+243 xxx xxx xxx" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -239,7 +244,7 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
 
                 <FormField
                   control={form.control}
-                  name="emergency_phoneNumber"
+                  name="emergency_phone_number"
                   rules={{ required: "Le numéro de téléphone d'urgence est requise" }}
                   render={({ field }) => (
                     <FormItem>

@@ -11,13 +11,10 @@ import { useEffect, useRef, useState } from "react"
 const formSchema = z.object({
   first_name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
   last_name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
-  email: z.string().optional(),
-  phone: z.string().min(10, "Le numéro de téléphone doit contenir au moins 10 caractères"),
-  gender: z.string().min(1, "Le genre est requis"),
-  address: z.string().min(1, "L'adresse est requise"),
-  date_of_birth: z.string().min(1, "La date de naissance est requise"),
-  password: z.string().optional(),
-  confirmPassword: z.string().optional(),
+  email: z.string().min(1, "L'email est requis"),
+  role: z.string().min(1, "Le rôle est requis"),
+  password: z.string().min(1, "Le mot de passe est requis"),
+  confirmPassword: z.string().min(1, "La confirmation du mot de passe est requis"),
   // profile_picture: z.string().optional(),
   // identity_card: z.string().optional(),
 }).refine((data) => {
@@ -49,14 +46,10 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: initialData || {
-      agent_id: agent_id,
       first_name: "",
       last_name: "",
       email: "",
-      phone: "",
-      gender: "",
-      address: "",
-      date_of_birth: "",
+      role: "",
       password: "",
       confirmPassword: "",
       // profile_picture: null,
@@ -114,13 +107,21 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
-                name="phone"
+                name="role"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Téléphone</FormLabel>
-                    <FormControl>
-                      <Input placeholder="" {...field} />
-                    </FormControl>
+                    <FormLabel>Rôle</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Sélectionnez le rôle" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="admin">Administrateur</SelectItem>
+                        <SelectItem value="staff">Staff</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -133,59 +134,6 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
                     <FormLabel>Email</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
-              <FormField
-                control={form.control}
-                name="address"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Adresse</FormLabel>
-                    <FormControl>
-                      <Input placeholder="" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="gender"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Genre</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Sélectionnez votre genre" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="M">Homme</SelectItem>
-                        <SelectItem value="F">Femme</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="date_of_birth"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Date de naissance</FormLabel>
-                    <FormControl>
-                      <Input type="date" placeholder="" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -228,19 +176,6 @@ export function UserForm({ initialData, onSubmit, isLoading }: UserFormProps) {
                     <FormLabel>Photo de profile</FormLabel>
                     <FormControl>
                       <Input type="file" {...field} onChange={e=>{field.name = e.target.files[0]}} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="identity_card"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Carte d'identité</FormLabel>
-                    <FormControl>
-                      <Input type="file" {...field} onChange={e=>{field.name = e.target.files[0]}}  />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

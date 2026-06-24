@@ -2,7 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Edit, Phone, Mail, MapPin, Calendar, User, Shield, FileText } from "lucide-react";
+import { ArrowLeft, Edit, Phone, Mail, MapPin, Calendar, User, Shield, GemIcon, IdCard } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -13,18 +13,19 @@ import {
 } from "@/components/ui/table";
 import { useEffect, useState } from "react";
 import api from "@/lib/axios";
+import { DepotForm } from "@/components/forms/depot-form";
 
 
 export default function AgentDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [openForm, setOpenForm] = useState(false);
 
   const [agent, setAgent] = useState(null);
-  console.log(agent)
   useEffect(()=>{
     const getAgent = async () => {
       try {
-        await api.get(`auth/profile/`)
+        await api.get(`agents/agents/${id}`)
         .then((res)=>{
           setAgent(res?.data)
         })
@@ -39,23 +40,24 @@ export default function AgentDetail() {
   }, [id]); 
 
   const [payments, setPayments] = useState(null);
-  console.log(payments)
   useEffect(()=>{
-    const getPayments = async () => {
-      try {
-        await api.get(`payments/agent/${id}/`)
-        .then((res)=>{
-          setPayments(res?.data)
-        })
-        .catch((err)=>{
-          console.log(err)
-        })
-      } catch (error) {
-        console.log(error)
+    if(agent){
+      const getPayments = async () => {
+        try {
+          await api.get(`payments/agent/${agent?.user_details?.id}/`)
+          .then((res)=>{
+            setPayments(res?.data)
+          })
+          .catch((err)=>{
+            console.log(err)
+          })
+        } catch (error) {
+          console.log(error)
+        }
       }
+      getPayments();
     }
-    getPayments();
-  }, [id]); 
+  }, [agent, agent?.user_details?.id]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -84,15 +86,18 @@ export default function AgentDetail() {
             <h1 className="text-3xl font-bold text-foreground">
               {agent?.first_name} {agent?.last_name}
             </h1>
-            <p className="text-muted-foreground">agent ID: {agent?.unique_id}</p>
+            <p className="text-muted-foreground">agent ID: {agent?.agent_id}</p>
+            <Badge variant="outline" className="bg-blue-400 text-white">
+              Solde disponible : {agent?.solde ? agent?.solde+' Fc' : 0+' Fc' }
+            </Badge>
           </div>
         </div>
         <Button 
-          // onClick={() => navigate(`/agents/${id}/edit`)}
+          onClick={() => setOpenForm(!openForm)}
           className="bg-gradient-primary shadow-green hover:shadow-glow"
         >
           <Edit className="w-4 h-4 mr-2" />
-          Modifier
+          Depôt
         </Button>
       </div>
 
@@ -108,15 +113,21 @@ export default function AgentDetail() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex gap-5">
-                <img src={agent?.profile_picture} alt="profile picture" width={100} className="" />
+                <div>
+                  <img src={agent?.profile_picture} alt="profile picture" width={100} className="" />
+                </div>
                 <div className="flex-1 space-y-2">
-                  {/* <div className="flex items-center space-x-3">
+                  <div className="flex items-center space-x-3">
                     <Mail className="w-4 h-4 text-muted-foreground" />
                     <span className="text-sm">{agent?.email}</span>
-                  </div> */}
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <GemIcon className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm">{agent?.gender==='F'?'Femme':'Homme'}</span>
+                  </div>
                   <div className="flex items-center space-x-3">
                     <Phone className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm">{agent?.phoneNumber}</span>
+                    <span className="text-sm">{agent?.phone_number}</span>
                   </div>
                   <div className="flex items-start space-x-3">
                     <MapPin className="w-4 h-4 text-muted-foreground mt-1" />
@@ -127,6 +138,17 @@ export default function AgentDetail() {
                     <span className="text-sm">
                       Né le {new Date(agent?.date_of_birth).toLocaleDateString('fr-FR')}
                     </span>
+                  </div>
+                  <div>
+                    <div className="flex items-center space-x-3 mb-3">
+                      <IdCard className="w-4 h-4 text-muted-foreground" />
+                      <span className="text-sm">
+                        {agent?.identity_card_type === 'electeur' && "Carte d'électeur"}
+                        {agent?.identity_card_type === 'passport' && "Passport"}
+                        {agent?.identity_card_type === 'permis' && "Permis de conduire"}
+                      </span>
+                    </div>
+                    <img src={agent?.identity_card} alt={agent?.identity_card_type} width={200} />
                   </div>
                   <div className="pt-2">
                     <Badge variant="outline" className={getStatusColor(agent?.statut)}>
@@ -149,7 +171,7 @@ export default function AgentDetail() {
               </div>
               <div className="flex items-start space-x-3">
                 <span className="text-sm">Numéro de téléphone : </span>
-                <span className="text-sm"><b>{agent?.emergency_phoneNumber}</b></span>
+                <span className="text-sm"><b>{agent?.emergency_phone_number}</b></span>
               </div>
               <div className="flex items-center space-x-3">
                 <span className="text-sm">Type de relation : </span>
@@ -245,6 +267,10 @@ export default function AgentDetail() {
           </Card> */}
         </div>
       </div>
+
+      {openForm && <div className="fixed left-0 top-0 w-full h-screen flex justify-center items-center z-30" style={{backgroundColor: "rgba(0,0,0,0.5)"}}>
+        <DepotForm agent={agent} closeForm={()=>setOpenForm(!openForm)} />
+      </div>}
     </div>
   );
 }
