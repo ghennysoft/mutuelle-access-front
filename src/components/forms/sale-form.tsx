@@ -30,20 +30,6 @@ export function SaleForm() {
     getAgent();
   }, [user]);
 
-  // const [sub, setSub] = useState(null);    
-  // useEffect(()=>{
-  //   const getSub = async () => {
-  //     await api.get(`subscriptions/subscriptions/${user}`) 
-  //     .then((res)=>{
-  //       setSub(res?.data)
-  //     })
-  //     .catch((err)=>{
-  //       console.log(err)
-  //     })
-  //   }
-  //   getSub();
-  // }, [user]); 
-
   const [isLoading, setIsLoading] = useState(false)
   const reference = 'PM-'+Math.random().toString().slice(2,9);
   const [formData, setFormData] = useState({
@@ -67,6 +53,7 @@ export function SaleForm() {
         amount: formData.amount,
         agent : formData.agent, 
       }); 
+      console.log(resp.data)
 
       if(resp.status === 201) {
         const res = await api.post('payments/payment-history/', {
@@ -77,11 +64,13 @@ export function SaleForm() {
           new_solde: parseFloat(agent.solde) - formData.amount,
           reference: resp.data.id,
         });
+        console.log(res.data)
 
-        const res2 = await api.patch(`agents/agents/${agent.id}/`, {
+        const res2 = await api.patch(`agents/${agent.id}/`, {
           solde: parseFloat(agent.solde) - formData.amount,
         });
         agent.solde = parseFloat(agent.solde) - formData.amount;
+        console.log(res2.data)
       }
       
       toast.success("Paiement éffectué avec succès!");
