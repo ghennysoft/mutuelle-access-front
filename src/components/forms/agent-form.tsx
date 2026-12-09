@@ -22,8 +22,8 @@ interface AgentFormData {
   address: string;
   date_of_birth: string;
   gender: string;
-  profile_picture: string;
-  identity_card: string;
+  profile_picture: File | string | null;
+  identity_card: File | string | null;
   identity_card_type: string;
 
   emergency_contact: string;
@@ -39,6 +39,7 @@ interface AgentFormData {
 interface AgentFormProps {
   initialData?: AgentFormData;
   isEdit?: boolean;
+  role: string;
 }
 
 const getIcon = (iconName: string) => {
@@ -53,7 +54,7 @@ const getIcon = (iconName: string) => {
   return icons[iconName as keyof typeof icons] || Activity;
 };
 
-export function AgentForm({ initialData, isEdit = false }: AgentFormProps) {
+export function AgentForm({ initialData, isEdit = false, role }: AgentFormProps) {
   const navigate = useNavigate()
   const user = JSON.parse(localStorage.getItem('user'))?.id;
   
@@ -81,7 +82,7 @@ export function AgentForm({ initialData, isEdit = false }: AgentFormProps) {
       emergency_phone_number: "",
       created_by: "",
 
-      role: "agent",
+      role: role,
       password: "",
       confirmPassword: "",
     }
@@ -162,10 +163,10 @@ export function AgentForm({ initialData, isEdit = false }: AgentFormProps) {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <CardHeader>
+              {/* <CardHeader>
                 <CardTitle>Informations de l'agent</CardTitle>
-              </CardHeader>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              </CardHeader> */}
+              <div className="pt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="first_name"

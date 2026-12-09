@@ -28,7 +28,8 @@ import {
 
 const mainItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Agents", url: "/agents", icon: Tags },
+  { title: "Managers", url: "/managers", icon: Tags },
+  // { title: "Agents", url: "/agents", icon: Tags },
   { title: "Clients", url: "/clients", icon: Shield },
   { title: "Paiements", url: "/sales", icon: DollarSign },
   { title: "Utilisateurs", url: "/users", icon: Users },
@@ -38,6 +39,17 @@ const mainItems = [
 ];
 
 const agentItems = [
+  { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Clients", url: "/clients", icon: Shield },
+  { title: "Paiements", url: "/sales", icon: DollarSign },
+  // { title: "Packages", url: "/souscriptions", icon: Tags },
+  { title: "Agents", url: "/agents", icon: Users },
+  // { title: "Sinistres", url: "/claims", icon: AlertTriangle },
+  // { title: "Prospects", url: "/leads", icon: Phone },
+  // { title: "Agenda", url: "/schedule", icon: Calendar },
+];
+
+const managerItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Clients", url: "/clients", icon: Shield },
   { title: "Paiements", url: "/sales", icon: DollarSign },
@@ -203,6 +215,60 @@ export function AppSidebar() {
 
         {
           userRole==='agent' &&
+          <>
+            {/* Main Navigation */}
+            <SidebarGroup>
+              <SidebarGroupLabel className={collapsed ? "sr-only" : "text-muted-foreground text-xs font-medium mb-2"}>
+                Navigation principale
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu className="space-y-1">
+                  {agentItems.map((item) => (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton asChild>
+                        <NavLink 
+                          to={item.url} 
+                          end={item.url === "/"}
+                          className={`${getNavCls(item.url)} flex items-center p-3 rounded-lg`}
+                        >
+                          <item.icon className="w-5 h-5 shrink-0" />
+                          {!collapsed && <span className="ml-3">{item.title}</span>}
+                        </NavLink>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            {/* System */}
+            <SidebarGroup>
+              <SidebarGroupLabel className={collapsed ? "sr-only" : "text-muted-foreground text-xs font-medium mb-2"}>
+                Système
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {systemItems.map((item) => (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton asChild>
+                        <NavLink 
+                          to={item.url} 
+                          className={`${getNavCls(item.url)} flex items-center p-3 rounded-lg`}
+                        >
+                          <item.icon className="w-5 h-5 shrink-0" />
+                          {!collapsed && <span className="ml-3">{item.title}</span>}
+                        </NavLink>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        }
+
+        {
+          userRole==='manager' &&
           <>
             {/* Main Navigation */}
             <SidebarGroup>

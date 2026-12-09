@@ -7,6 +7,10 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Header } from "@/components/layout/header";
 import Index from "./pages/Index";
+
+import Managers from "./pages/Managers";
+import ManagerAdd from "./pages/ManagerAdd";
+
 import Agents from "./pages/Agents";
 import AgentAdd from "./pages/AgentAdd";
 import AgentDetail from "./pages/AgentDetail";
@@ -84,6 +88,10 @@ const App = () => (
                   <Route path="/users/add" element={<UserAdd />} />
                   <Route path="/users/:id/edit" element={<UserEdit />} />
                   <Route path="/users/:id" element={<UserDetail />} />
+
+                  <Route path="/managers" element={<Managers />} />
+                  <Route path="/managers/add" element={<ManagerAdd />} />
+
                   <Route path="/agents" element={<Agents />} />
                   <Route path="/agents/add" element={<AgentAdd />} />
                   {/* <Route path="/agents/:id/edit" element={<AgentEdit />} /> */}

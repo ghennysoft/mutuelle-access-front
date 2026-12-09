@@ -39,7 +39,7 @@ export default function AgentAdd() {
       </div>
 
       {/* <AgentForm onSubmit={handleSubmit} isLoading={isLoading} /> */}
-      <AgentForm />
+      <AgentForm role="agent" />
     </div>
   )
 }

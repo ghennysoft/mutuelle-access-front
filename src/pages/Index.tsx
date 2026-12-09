@@ -9,8 +9,25 @@ import { useEffect, useState } from "react";
 import api from "@/lib/axios";
 
 const Index = () => {
+  const user = JSON.parse(localStorage.getItem('user'))
+  const [profile, setProfile] = useState(user);
+  const [users, setUsers] = useState([]);
+  console.log(users);  
+  
+  useEffect(()=>{
+    const getUsers = async () => {
+      await api.get('auth/users/')
+      .then((res)=>{
+        setUsers(res?.data?.results)
+      })
+      .catch((err)=>{
+        console.log(err)
+      })
+    }
+    getUsers();
+  }, []);  
+
   const [dashboard, setPaiements] = useState([]);
-  console.log({dashboard})
   useEffect(()=>{
     const getPaiements = async () => {
       await api.get('core/')
@@ -26,8 +43,11 @@ const Index = () => {
 
   return (
     <div className="p-6 space-y-6 mx-auto">
+      <h1 className="text-2xl font-bold mb-2">
+            Bonjour {user?.first_name} {user?.last_name}
+          </h1>
       {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-primary p-8 text-primary-foreground shadow-glow">
+      {/* <div className="relative overflow-hidden rounded-2xl bg-gradient-primary p-8 text-primary-foreground shadow-glow">
         <div 
           className="absolute inset-0 opacity-20 bg-cover bg-center"
           style={{ backgroundImage: `url(${crmHero})` }}
@@ -51,16 +71,16 @@ const Index = () => {
             </Button>
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* Stats Cards */}
       <StatsCards dashboard={dashboard} />
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <RevenueChart />
         <PoliciesChart />
-      </div>
+      </div> */}
 
       {/* Recent Activities */}
       {/* <RecentActivities /> */}

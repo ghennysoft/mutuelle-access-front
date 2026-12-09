@@ -22,6 +22,7 @@ export default function Agents() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [agents, setAgents] = useState([]);
+  console.log(agents)
   
   useEffect(()=>{
     const getUsers = async () => {
@@ -37,6 +38,7 @@ export default function Agents() {
   }, []);  
 
   const filteredAgent = agents?.filter(user =>
+    user?.user_details?.role == 'agent' ||
     user?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
     user?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
     user?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
@@ -94,7 +96,7 @@ export default function Agents() {
                 <TableHead>Agent</TableHead>
                 <TableHead>Contact</TableHead>
                 <TableHead>Code agent</TableHead>
-                {/* <TableHead>Genre</TableHead> */}
+                <TableHead>Type</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -134,6 +136,9 @@ export default function Agents() {
                   </TableCell> */}
                   <TableCell className="text-muted-foreground">
                     {agent?.agent_id}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {agent?.user_details?.role}
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">

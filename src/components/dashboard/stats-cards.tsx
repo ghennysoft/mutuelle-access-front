@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 
 export function StatsCards({dashboard}) {
+  console.log({dashboard})
   const stats = [
     {
       title: "Clients actifs",
@@ -58,7 +59,7 @@ export function StatsCards({dashboard}) {
               <div className="text-2xl font-bold text-foreground mb-1">
                 {stat.value}
               </div>
-              <div className="flex items-center text-sm">
+              {/* <div className="flex items-center text-sm">
                 <TrendIcon className={`w-4 h-4 mr-1 ${
                   stat.trend === "up" ? "text-primary" : "text-destructive"
                 }`} />
@@ -70,7 +71,7 @@ export function StatsCards({dashboard}) {
                 <span className="text-muted-foreground ml-1">
                   {stat.description}
                 </span>
-              </div>
+              </div> */}
             </CardContent>
             
             {/* Gradient overlay */}

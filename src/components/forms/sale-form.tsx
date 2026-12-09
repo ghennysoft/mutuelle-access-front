@@ -53,7 +53,6 @@ export function SaleForm() {
         amount: formData.amount,
         agent : formData.agent, 
       }); 
-      console.log(resp.data)
 
       if(resp.status === 201) {
         const res = await api.post('payments/payment-history/', {
@@ -64,13 +63,11 @@ export function SaleForm() {
           new_solde: parseFloat(agent.solde) - formData.amount,
           reference: resp.data.id,
         });
-        console.log(res.data)
 
         const res2 = await api.patch(`agents/${agent.id}/`, {
           solde: parseFloat(agent.solde) - formData.amount,
         });
         agent.solde = parseFloat(agent.solde) - formData.amount;
-        console.log(res2.data)
       }
       
       toast.success("Paiement éffectué avec succès!");
