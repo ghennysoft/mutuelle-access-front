@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -44,7 +44,7 @@ export default function AgentDetail() {
     if(agent){
       const getPayments = async () => {
         try {
-          await api.get(`payments/agent/${agent?.user_details?.id}/`)
+          await api.get(`payments/${agent?.user_details?.id}/`)
           .then((res)=>{
             setPayments(res?.data)
           })
@@ -92,13 +92,20 @@ export default function AgentDetail() {
             </Badge>
           </div>
         </div>
-        <Button 
+        {/* <Button 
           onClick={() => setOpenForm(!openForm)}
           className="bg-gradient-primary shadow-green hover:shadow-glow"
         >
           <Edit className="w-4 h-4 mr-2" />
           Depôt
-        </Button>
+        </Button> */}
+        <Link 
+          to="/deposits/add"
+          className="bg-gradient-primary shadow-green hover:shadow-glow"
+        >
+          <Edit className="w-4 h-4 mr-2" />
+          Depôt
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

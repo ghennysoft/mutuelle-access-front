@@ -1,330 +1,158 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, Plus, DollarSign, Target, TrendingUp, Calendar, Filter } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Search, Plus, ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import api from "@/lib/axios";
+import { getRole, can, depositTabs } from "@/lib/permissions";
+import { fmt, fmtDate } from "@/lib/utils";
+import { FinanceKpis } from "@/components/dashboard/FinanceKpis";
 
-
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "Finalisée": return "bg-primary/10 text-primary border-primary/20";
-    case "En cours": return "bg-blue-100 text-blue-800 border-blue-200";
-    case "En attente paiement": return "bg-amber-100 text-amber-800 border-amber-200";
-    case "Proposition envoyée": return "bg-purple-100 text-purple-800 border-purple-200";
-    case "Annulée": return "bg-red-100 text-red-800 border-red-200";
-    default: return "bg-gray-100 text-gray-800 border-gray-200";
-  }
+const STATUS = {
+  paid:      { label: "Payé",       cls: "bg-green-100 text-green-800" },
+  completed: { label: "Complété",   cls: "bg-green-100 text-green-800" },
+  pending:   { label: "En attente", cls: "bg-amber-100 text-amber-800" },
+  overdue:   { label: "En retard",  cls: "bg-red-100 text-red-800" },
 };
 
-export default function   Sales() {
-  const user = JSON.parse(localStorage.getItem('user'))?.id;
+export default function Sales() {
   const navigate = useNavigate();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [paiements, setPaiements] = useState([]);
-  useEffect(()=>{
-    const getPaiements = async () => {
-      await api.get('payments/payments/')
-      .then((res)=>{
-        setPaiements(res?.data?.results)
-      })
-      .catch((err)=>{
-        console.log(err)
-      })
-    }
-    getPaiements();
-  }, []);  
+  const role = getRole();
 
+  const [rows, setRows] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [tab, setTab] = useState('all');
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const [agent, setAgent] = useState(null);
-  useEffect(()=>{
-    const getAgent = async () => {
-      try {
-        await api.get(`agents/${user}`)
-        .then((res)=>{
-          setAgent(res?.data)
-        })
-        .catch((err)=>{
-          console.log(err)
-        })
-      } catch (error) {
-        console.log(error)
-      }
-    }
-    getAgent();
-  }, [user]);
+  const tabs = depositTabs(role);
 
+  // Charge transactions filtrées + stats
+  useEffect(() => {
+    setLoading(true);
+    api.get(`payments/payments/transactions/?tab=${tab}`)
+      .then(r => setRows(Array.isArray(r.data) ? r.data : []))
+      .catch(() => setRows([]))
+      .finally(() => setLoading(false));
+  }, [tab]);
 
-  const filteredSales = paiements?.filter(sale =>
-    sale?.client?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-    sale?.agent?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-    sale?.reference?.toLowerCase()?.includes(searchTerm?.toLowerCase())
-  );
+  useEffect(() => {
+    api.get('payments/payments/stats/').then(r => setStats(r.data)).catch(() => {});
+  }, []);
 
-  const totalVentes = paiements.filter(s => s.statut === "Finalisée").length;
-  const chiffreAffaires = paiements
-    .filter(s => s.statut === "Finalisée")
-    .reduce((sum, sale) => sum + parseFloat(sale.montant.replace(/[€,]/g, '')), 0);
-  const commissionsTotal = paiements
-    .filter(s => s.statut === "Finalisée")
-    .reduce((sum, sale) => sum + parseFloat(sale.commission.replace(/[€,]/g, '')), 0);
+  const filtered = useMemo(() => {
+    if (!search) return rows;
+    const q = search.toLowerCase();
+    return rows.filter(r =>
+      r.reference?.toLowerCase().includes(q) ||
+      (r.client_display ?? '').toLowerCase().includes(q) ||
+      (r.beneficiary_name ?? '').toLowerCase().includes(q) ||
+      (r.agent_name ?? '').toLowerCase().includes(q)
+    );
+  }, [rows, search]);
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Suivi des ventes</h1>
-          <p className="text-muted-foreground">Gérez votre pipeline commercial et vos performances</p>
-          <Badge variant="outline" className="bg-blue-400 text-white">
-            Solde disponible : {agent?.solde ? agent?.solde+' Fc' : 0+' Fc' }
-          </Badge>
+          <h1 className="text-3xl font-bold">Paiements & Dépôts</h1>
+          <p className="text-muted-foreground">
+            {['admin', 'staff'].includes(role) && "Vue globale des flux."}
+            {role === 'manager' && "Activité de vos agents."}
+            {role === 'agent' && "Vos dépôts et paiements clients."}
+            {role === 'client' && "Vos paiements d'assurance."}
+          </p>
         </div>
-        <Button 
-          className="bg-gradient-primary shadow-green hover:shadow-glow"
-          onClick={() => navigate("/sales/add")}
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Nouvelle vente
-        </Button>
+        <div className="flex gap-2">
+          {can.createDeposit(role) && (
+            <Button variant="outline" onClick={() => navigate("/deposits/add")}>
+              <ArrowDownRight className="w-4 h-4 mr-2" /> Dépôt
+            </Button>
+          )}
+          {can.createPayment(role) && (
+            <Button className="bg-gradient-primary" onClick={() => navigate("/sales/add")}>
+              <Plus className="w-4 h-4 mr-2" /> Paiement
+            </Button>
+          )}
+        </div>
       </div>
 
-      {/* Search and Filters */}
+      {/* KPI financiers */}
+      <FinanceKpis role={role} stats={stats} />
+
+      {/* Onglets */}
+      {tabs.length > 0 && (
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList>
+            {tabs.map(t => <TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>)}
+          </TabsList>
+        </Tabs>
+      )}
+
+      {/* Recherche */}
       <Card className="bg-gradient-secondary border-0 shadow-green">
-        <CardContent className="p-6">
-          <div className="flex gap-4 items-center">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-              <Input
-                placeholder="Rechercher une vente..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-background"
-              />
-            </div>
-            <Button variant="outline" className="border-primary/20 hover:bg-primary/5">
-              <Filter className="w-4 h-4 mr-2" />
-              Filtres
-            </Button>
+        <CardContent className="p-4">
+          <div className="relative max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+            <Input placeholder="Rechercher…" value={search}
+              onChange={(e) => setSearch(e.target.value)} className="pl-10" />
           </div>
         </CardContent>
       </Card>
 
-      {/* Stats Cards */}
-      {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-2">
-              <Target className="w-5 h-5 text-primary" />
-              <div>
-                <div className="text-2xl font-bold text-primary">{totalVentes}</div>
-                <p className="text-sm text-muted-foreground">Ventes finalisées</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-2">
-              <DollarSign className="w-5 h-5 text-green-600" />
-              <div>
-                <div className="text-2xl font-bold text-primary">
-                  {chiffreAffaires.toLocaleString('fr-FR')}
-                </div>
-                <p className="text-sm text-muted-foreground">Chiffre d'affaires</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-2">
-              <TrendingUp className="w-5 h-5 text-blue-600" />
-              <div>
-                <div className="text-2xl font-bold text-primary">
-                  {commissionsTotal.toLocaleString('fr-FR')}$
-                </div>
-                <p className="text-sm text-muted-foreground">Commissions</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-2">
-              <Calendar className="w-5 h-5 text-amber-600" />
-              <div>
-                <div className="text-2xl font-bold text-primary">
-                  {paiements.filter(s => s.statut === "En cours" || s.statut === "Proposition envoyée").length}
-                </div>
-                <p className="text-sm text-muted-foreground">En pipeline</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div> */}
-
-      {/* Sales Performance Cards */}
-      {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardHeader>
-            <CardTitle className="text-foreground">Objectifs du mois</CardTitle>
-            <CardDescription className="text-muted-foreground">Janvier 2024</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-muted-foreground">Chiffre d'affaires</span>
-                <span className="font-medium text-foreground">
-                  {chiffreAffaires.toLocaleString('fr-FR')}€ / 15,000€
-                </span>
-              </div>
-              <div className="w-full bg-muted rounded-full h-2">
-                <div 
-                  className="bg-gradient-primary h-2 rounded-full" 
-                  style={{ width: `${Math.min((chiffreAffaires / 15000) * 100, 100)}%` }}
-                ></div>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-muted-foreground">Nombre de ventes</span>
-                <span className="font-medium text-foreground">{totalVentes} / 20</span>
-              </div>
-              <div className="w-full bg-muted rounded-full h-2">
-                <div 
-                  className="bg-gradient-primary h-2 rounded-full" 
-                  style={{ width: `${Math.min((totalVentes / 20) * 100, 100)}%` }}
-                ></div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card className="bg-gradient-secondary border-0 shadow-green">
-          <CardHeader>
-            <CardTitle className="text-foreground">Top commerciaux</CardTitle>
-            <CardDescription className="text-muted-foreground">Performances ce mois</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <Avatar className="w-8 h-8">
-                    <AvatarFallback className="bg-gradient-primary text-primary-foreground text-xs">
-                      MV
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="font-medium text-foreground">Marc Vendeur</span>
-                </div>
-                <span className="text-primary font-bold">3,660€</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <Avatar className="w-8 h-8">
-                    <AvatarFallback className="bg-gradient-primary text-primary-foreground text-xs">
-                      SC
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="font-medium text-foreground">Sophie Commercial</span>
-                </div>
-                <span className="text-primary font-bold">3,100€</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div> */}
-
-      {/* Sales Table */}
+      {/* Table */}
       <Card className="bg-gradient-secondary border-0 shadow-green">
         <CardHeader>
-          <CardTitle className="text-foreground">Historique des ventes</CardTitle>
-          <CardDescription className="text-muted-foreground">
-            {filteredSales.length} vente(s) trouvée(s)
-          </CardDescription>
+          <CardTitle>Historique</CardTitle>
+          <CardDescription>{filtered.length} transaction(s)</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Référence</TableHead>
-                <TableHead>Client</TableHead>
-                {/* <TableHead>Produit</TableHead> */}
+                <TableHead>Type</TableHead>
+                <TableHead>Bénéficiaire / Client</TableHead>
+                {role !== 'client' && <TableHead>Initiateur / Agent</TableHead>}
                 <TableHead>Montant</TableHead>
-                {/* <TableHead>Commission</TableHead> */}
-                <TableHead>Agent</TableHead>
-                {/* <TableHead>Statut</TableHead> */}
+                <TableHead>Statut</TableHead>
                 <TableHead>Date</TableHead>
-                {/* <TableHead>Actions</TableHead> */}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredSales.map((sale) => (
-                <TableRow key={sale?.id} className="hover:bg-accent/50">
+              {loading && <TableRow><TableCell colSpan={7}>Chargement…</TableCell></TableRow>}
+              {!loading && filtered.length === 0 && (
+                <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">
+                  Aucune transaction.
+                </TableCell></TableRow>
+              )}
+              {filtered.map(tx => (
+                <TableRow key={`${tx.type}-${tx.id}`}>
+                  <TableCell className="font-mono text-xs">{tx.reference}</TableCell>
                   <TableCell>
-                    <div className="font-medium text-foreground">{sale?.reference}</div>
-                    {/* <div className="text-sm text-muted-foreground">{sale?.methode}</div> */}
-                  </TableCell>
-                  <TableCell className="font-medium text-foreground">
-                    {sale?.client_details?.first_name} {sale?.client_details?.last_name}
-                  </TableCell>
-                  {/* <TableCell className="text-muted-foreground max-w-xs truncate">
-                    {sale?.produit}
-                  </TableCell> */}
-                  <TableCell className="font-bold text-primary">
-                    {sale?.amount} Fc
-                  </TableCell>
-                  {/* <TableCell className="font-medium text-green-600">
-                    {sale?.commission}
-                  </TableCell> */}
-                  <TableCell className="text-muted-foreground">
-                    {sale?.agent_details?.first_name} {sale?.agent_details?.last_name}
-                  </TableCell>
-                  {/* <TableCell>
-                    <Badge variant="outline" className={getStatusColor(sale?.statut)}>
-                      {sale?.statut}
+                    <Badge variant="outline" className={tx.type === 'deposit'
+                      ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'}>
+                      {tx.type === 'deposit' ? 'Dépôt' : 'Paiement'}
                     </Badge>
-                  </TableCell> */}
-                  <TableCell className="text-muted-foreground">
-                    Le {new Date(sale?.created_at).toLocaleDateString('fr-FR')}
                   </TableCell>
-                  {/* <TableCell>
-                    <div className="flex space-x-2">
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="hover:bg-primary/5"
-                        onClick={() => navigate(`/sales/${sale.id}/edit`)}
-                      >
-                        Modifier
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="hover:bg-primary/5"
-                        onClick={() => navigate(`/sales/${sale.id}`)}
-                      >
-                        Voir
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="hover:bg-primary/5"
-                        onClick={() => navigate(`/invoice/${sale.id}`)}
-                      >
-                        Facture
-                      </Button>
-                    </div>
-                  </TableCell> */}
+                  <TableCell>
+                    {tx.type === 'deposit' ? tx.beneficiary_name : tx.client_display}
+                  </TableCell>
+                  {role !== 'client' && (
+                    <TableCell>{tx.type === 'deposit' ? tx.initiator_name : tx.agent_name}</TableCell>
+                  )}
+                  <TableCell className="font-bold text-primary">{fmt(tx.amount, "CDF")}</TableCell>
+                  <TableCell>
+                    <Badge className={STATUS[tx.status]?.cls ?? ''}>
+                      {STATUS[tx.status]?.label ?? tx.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{fmtDate(tx.created_at)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

@@ -2,6 +2,7 @@ import {
   LayoutDashboard,
   Users,
   Shield,
+  Banknote,
   AlertTriangle,
   TrendingUp,
   FileText,
@@ -31,6 +32,7 @@ const mainItems = [
   { title: "Managers", url: "/managers", icon: Tags },
   // { title: "Agents", url: "/agents", icon: Tags },
   { title: "Clients", url: "/clients", icon: Shield },
+  { title: "Dépôts", url: "/deposits", icon: Banknote },
   { title: "Paiements", url: "/sales", icon: DollarSign },
   { title: "Utilisateurs", url: "/users", icon: Users },
   // { title: "Sinistres", url: "/claims", icon: AlertTriangle },
@@ -41,6 +43,7 @@ const mainItems = [
 const agentItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Clients", url: "/clients", icon: Shield },
+  { title: "Dépôts", url: "/deposits", icon: Banknote },
   { title: "Paiements", url: "/sales", icon: DollarSign },
   // { title: "Packages", url: "/souscriptions", icon: Tags },
   { title: "Agents", url: "/agents", icon: Users },

@@ -13,6 +13,7 @@ import { Search, Plus, Heart, Brain, Eye, Bone, Activity, Stethoscope } from "lu
 
 interface ClientFormData {
   client_id: string;
+  email: string;
   first_name: string;
   last_name: string;
   phone_number: string;
@@ -20,8 +21,8 @@ interface ClientFormData {
   gender: string;
   address: string;
 
-  profile_picture: string;
-  identity_card: string;
+  profile_picture: File | string | null;
+  identity_card: File | string | null;
   identity_card_type: string;
 
   emergency_contact: string;
@@ -30,6 +31,10 @@ interface ClientFormData {
 
   package: object;
   created_by: string;
+
+  role: string;
+  password: string;
+  confirmPassword: string;
 }
 
 interface ClientFormProps {
@@ -74,6 +79,7 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
     mode: 'onBlur', // ou 'onChange'
     defaultValues: initialData || {
       client_id: "",
+      email: "",
       first_name: "",
       last_name: "",
       phone_number: "",
@@ -90,6 +96,10 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
       emergency_phone_number: "",
       
       created_by: user,
+
+      role: "client",
+      password: "",
+      confirmPassword: "",
     }
   });
 
@@ -106,7 +116,7 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
   };
 
   const month = new Date().getUTCMonth().toString().length < 2 ? '0'+(Number(new Date().getUTCMonth().toString())+1) : Number(new Date().getUTCMonth().toString())+1
-  const client_id = 'MA-'+month+'-'+new Date().getFullYear().toString().slice(2)+'-'+Math.random().toString().slice(2,7);
+  const client_id = 'MA-'+month+new Date().getFullYear().toString().slice(2)+'-'+Math.random().toString().slice(2,7);
 
   const onSubmit = async (data: ClientFormData) => {
     setIsLoading(true)
@@ -121,22 +131,45 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
         }
       })
 
-      formData.append('client_id', client_id)
-      // MODIFIÉ: Utilisez une valeur réelle pour added_by
-      // Ici, vous devriez récupérer l'ID de l'utilisateur connecté
-      formData.append('created_by', user)
+      const userData = {
+        first_name: formData.get('first_name'),
+        last_name: formData.get('last_name'),
+        email: formData.get('email'),
+        role: formData.get('role'),
+        password: formData.get('password'),
+        confirmPassword: formData.get('confirmPassword'),
+      }
 
-      const resp = await api.post('clients/clients/', formData, { 
+      if(userData.password !== userData.confirmPassword){
+        return console.log("Les mots de passe ne sont pas les même");
+      }
+
+      const resp = await api.post('auth/register/', userData, { 
         headers: {
           'Content-Type': 'multipart/form-data',
         },
       });
+      console.log({user: resp});
+
       if(resp.status === 201) {
-        const res = await api.post('subscriptions/subscriptions/', {
-          client: resp?.data?.id, 
-          created_by : user, 
-          package: myPack?.id
-        }); 
+        formData.append('client_id', client_id)
+        formData.append('created_by', user)
+
+        const resp2 = await api.post('clients/clients/', formData, { 
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        });
+        console.log({client: resp2});
+
+        if(resp2.status === 201) {
+          const res = await api.post('subscriptions/subscriptions/', {
+            client: resp2?.data?.id, 
+            created_by : user, 
+            package: myPack?.id
+          }); 
+          console.log({subs: res});
+        }
       }
       
       toast.success("Client créé avec succès!");
@@ -354,6 +387,51 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
                           <SelectItem value="permis">Permis de conduire</SelectItem>
                         </SelectContent>
                       </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="email"
+                  rules={{ required: "L'email est requis" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="password"
+                  rules={{ required: "Le mot de passe est requis" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Mot de passe</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="confirmPassword"
+                  rules={{ required: "La confirmation du mot de passe est requis" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Confirmer le mot de passe</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}

@@ -30,10 +30,14 @@ import ClaimDetail from "./pages/ClaimDetail";
 import ClaimAdd from "./pages/ClaimAdd";
 import ClaimEdit from "./pages/ClaimEdit";
 import Reports from "./pages/Reports";
+
 import Sales from "./pages/Sales";
 import SaleDetail from "./pages/SaleDetail";
 import SaleAdd from "./pages/SaleAdd";
 import SaleEdit from "./pages/SaleEdit";
+import Deposits from "./pages/Deposits";
+import { DepositForm } from "./components/forms/deposit-form";
+
 import Invoice from "./pages/Invoice";
 import Schedule from "./pages/Schedule";
 import Hospitals from "./pages/Hospitals";
@@ -84,6 +88,7 @@ const App = () => (
                   {/* App routes - with layout */}
                   <Route path="*" element={<Navigate to={'/'} />} />
                   <Route path="/" element={<Index />} />
+
                   <Route path="/users/" element={<Users />} />
                   <Route path="/users/add" element={<UserAdd />} />
                   <Route path="/users/:id/edit" element={<UserEdit />} />
@@ -96,25 +101,33 @@ const App = () => (
                   <Route path="/agents/add" element={<AgentAdd />} />
                   {/* <Route path="/agents/:id/edit" element={<AgentEdit />} /> */}
                   <Route path="/agents/:id" element={<AgentDetail />} />
+
                   <Route path="/clients" element={<Clients />} />
                   <Route path="/clients/add" element={<ClientAdd />} />
                   <Route path="/clients/:id" element={<ClientDetail />} />
                   <Route path="/clients/:id/edit" element={<ClientEdit />} />
+
                   <Route path="/souscriptions" element={<Souscriptions />} />
                   <Route path="/souscriptions/:id" element={<SouscriptionDetail />} />
+
                   <Route path="/policies" element={<Policies />} />
                   <Route path="/policies/add" element={<PolicyAdd />} />
                   <Route path="/policies/:id" element={<PolicyDetail />} />
                   <Route path="/policies/:id/edit" element={<PolicyEdit />} />
+
                   <Route path="/claims" element={<Claims />} />
                   <Route path="/claims/add" element={<ClaimAdd />} />
                   <Route path="/claims/:id" element={<ClaimDetail />} />
                   <Route path="/claims/:id/edit" element={<ClaimEdit />} />
                   <Route path="/reports" element={<Reports />} />
+
                   <Route path="/sales" element={<Sales />} />
                   <Route path="/sales/add" element={<SaleAdd />} />
                   <Route path="/sales/:id" element={<SaleDetail />} />
                   <Route path="/sales/:id/edit" element={<SaleEdit />} />
+                  <Route path="/deposits" element={<Deposits />} />
+                  <Route path="/deposits/add" element={<DepositForm />} />
+
                   <Route path="/invoice/:id" element={<Invoice />} />
                   <Route path="/schedule" element={<Schedule />} />
                   <Route path="/hospitals" element={<Hospitals />} />

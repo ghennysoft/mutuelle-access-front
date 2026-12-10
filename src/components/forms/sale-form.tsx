@@ -4,77 +4,47 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Wallet, AlertTriangle } from "lucide-react";
 import api from "@/lib/axios";
-import { toast } from "sonner"
+import { toast } from "sonner";
 
 export function SaleForm() {
-  const user = JSON.parse(localStorage.getItem('user'))?.id;
   const navigate = useNavigate();
+  const userId = JSON.parse(localStorage.getItem('user'))?.id;
 
   const [agent, setAgent] = useState(null);
-  useEffect(()=>{
-    const getAgent = async () => {
-      try {
-        await api.get(`agents/${user}`)
-        .then((res)=>{
-          setAgent(res?.data)
-        })
-        .catch((err)=>{
-          console.log(err)
-        })
-      } catch (error) {
-        console.log(error)
-      }
-    }
-    getAgent();
-  }, [user]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({ client: "", subscription: "", amount: 0, method: "cash", reference: "" });
 
-  const [isLoading, setIsLoading] = useState(false)
-  const reference = 'PM-'+Math.random().toString().slice(2,9);
-  const [formData, setFormData] = useState({
-    reference: reference,
-    client: "",
-    subscription: "",
-    amount: 0,
-    agent: user,
-    created_by: user,
-  });
+  useEffect(() => {
+    if (!userId) return;
+    api.get(`agents/${userId}/`).then(r => setAgent(r.data)).catch(() => {});
+  }, [userId]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const solde = Number(agent?.solde ?? 0);
+  const canPay = formData.amount > 0 && formData.amount <= solde;
+  const ref = 'PM-'+'-'+Math.random().toString().slice(2,9);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true)
+    if (!canPay) {
+      toast.error("Solde insuffisant ou montant invalide.");
+      return;
+    }
+    setIsLoading(true);
     try {
-      const resp = await api.post('payments/payments/', {
-        reference: formData.reference, 
-        created_by: formData.created_by, 
-        client: formData.client, 
-        subscription: formData.subscription, 
+      await api.post('payments/payments/', {
+        client: formData.client,
+        subscription: formData.subscription || null,
         amount: formData.amount,
-        agent : formData.agent, 
-      }); 
-
-      if(resp.status === 201) {
-        const res = await api.post('payments/payment-history/', {
-          agent : formData.agent, 
-          action: 'PAYMENT', 
-          amount: formData.amount,
-          old_solde: parseFloat(agent.solde),
-          new_solde: parseFloat(agent.solde) - formData.amount,
-          reference: resp.data.id,
-        });
-
-        const res2 = await api.patch(`agents/${agent.id}/`, {
-          solde: parseFloat(agent.solde) - formData.amount,
-        });
-        agent.solde = parseFloat(agent.solde) - formData.amount;
-      }
-      
-      toast.success("Paiement éffectué avec succès!");
-      navigate("/sales")
-    } catch (error) {
-      toast.error( "Une erreur est survenu!");
-      console.log(error);
+        method: formData.method,
+        reference: ref,
+      });
+      toast.success("Paiement enregistré.");
+      navigate("/sales");
+    } catch (err) {
+      const msg = err?.response?.data?.solde || err?.response?.data?.client || "Erreur lors du paiement.";
+      toast.error(typeof msg === "string" ? msg : "Erreur lors du paiement.");
     } finally {
       setIsLoading(false);
     }
@@ -82,67 +52,62 @@ export function SaleForm() {
 
   return (
     <div className="container mx-auto p-6 max-w-4xl">
-      <Button
-        variant="ghost"
-        onClick={() => navigate("/sales")}
-        className="mb-6"
-      >
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Retour aux ventes
+      <Button variant="ghost" onClick={() => navigate("/sales")} className="mb-6">
+        <ArrowLeft className="mr-2 h-4 w-4" /> Retour aux ventes
       </Button>
 
+      {/* Bandeau solde */}
+      <div className="mb-4 flex items-center gap-3 rounded-xl bg-gradient-primary text-primary-foreground p-4">
+        <Wallet className="w-5 h-5" />
+        <span className="font-medium">Solde disponible :</span>
+        <span className="font-bold">{solde.toLocaleString('fr-FR')} CDF</span>
+      </div>
+
       <Card>
-        <CardHeader>
-          <CardTitle>
-            Ajouter une vente
-          </CardTitle>
-        </CardHeader>
+        <CardHeader><CardTitle>Enregistrer un paiement client</CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="client">ID Client *</Label>
-                <Input
-                  id="client"
-                  value={formData.client}
-                  onChange={(e) =>
-                    setFormData({ ...formData, client: e.target.value })
-                  }
-                  required
-                />
+                <Input id="client" value={formData.client}
+                  onChange={(e) => setFormData({ ...formData, client: e.target.value })} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="amount">Montant *</Label>
-                <Input
-                  id="amount"
-                  type="number"
-                  value={formData.amount}
-                  onChange={(e) =>
-                    setFormData({ ...formData, amount: Number(e.target.value) })
-                  }
-                  required
-                />
+                <Label htmlFor="subscription">ID Abonnement (optionnel)</Label>
+                <Input id="subscription" value={formData.subscription}
+                  onChange={(e) => setFormData({ ...formData, subscription: e.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="amount">Montant (CDF) *</Label>
+                <Input id="amount" type="number" min={1} value={formData.amount}
+                  onChange={(e) => setFormData({ ...formData, amount: Number(e.target.value) })} required />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="method">Méthode</Label>
+                <select id="method" className="w-full border rounded-md p-2"
+                  value={formData.method}
+                  onChange={(e) => setFormData({ ...formData, method: e.target.value })}>
+                  <option value="cash">Espèces</option>
+                  <option value="mobile_money">Mobile Money</option>
+                  <option value="bank_transfer">Virement</option>
+                  <option value="bank_card">Carte bancaire</option>
+                </select>
               </div>
             </div>
 
+            {formData.amount > solde && (
+              <div className="flex items-center gap-2 text-sm text-destructive">
+                <AlertTriangle className="w-4 h-4" />
+                Le montant dépasse votre solde.
+              </div>
+            )}
+
             <div className="flex gap-4 justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate("/sales")}
-              >
-                Annuler
+              <Button type="button" variant="outline" onClick={() => navigate("/sales")}>Annuler</Button>
+              <Button type="submit" disabled={isLoading || !canPay}>
+                {isLoading ? "Enregistrement..." : "Enregistrer"}
               </Button>
-              
-              {
-                isLoading
-                ? <Button disabled={true}>
-                  Enregistrement en cours...
-                </Button>
-                : <Button type="submit">
-                  Enregistrer
-                </Button>
-              }
             </div>
           </form>
         </CardContent>

@@ -115,13 +115,14 @@ export function AgentForm({ initialData, isEdit = false, role }: AgentFormProps)
           formData.append(key, data[key])
         }
       })
+
       const userData = {
         first_name: formData.get('first_name'),
         last_name: formData.get('last_name'),
         email: formData.get('email'),
         role: formData.get('role'),
         password: formData.get('password'),
-        confirmPassword: formData.get('confirmPassword'),
+        confirmPassword: formData.get('confirmPassword'), 
       }
 
       if(userData.password !== userData.confirmPassword){
@@ -148,7 +149,12 @@ export function AgentForm({ initialData, isEdit = false, role }: AgentFormProps)
       }
       
       toast.success("Agent créé avec succès!");
-      navigate("/agents")
+      
+      if(role=='manager'){
+        navigate("/agents")
+      } else {
+        navigate("/managers")
+      }
     } catch (error) {
       toast.error("Une erreur est survenu!");
       console.log(error);

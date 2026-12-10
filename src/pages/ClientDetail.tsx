@@ -20,7 +20,6 @@ export default function ClientDetail() {
   const navigate = useNavigate();
 
   const [client, setClient] = useState(null);
-  console.log({client})
   useEffect(()=>{
     const getClient = async () => {
       try {
@@ -39,13 +38,12 @@ export default function ClientDetail() {
   }, [id]); 
 
   const [payments, setPayments] = useState(null);
-  console.log(payments)
   useEffect(()=>{
     const getPayments = async () => {
       try {
-        await api.get(`payments/client/${id}/`)
+        await api.get(`payments/payments/`)
         .then((res)=>{
-          setPayments(res?.data)
+          setPayments(res?.data?.results)
         })
         .catch((err)=>{
           console.log(err)
