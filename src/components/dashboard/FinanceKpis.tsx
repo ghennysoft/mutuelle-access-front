@@ -8,24 +8,24 @@ export function FinanceKpis({ role, stats }) {
 
   if (['admin', 'staff'].includes(role)) {
     items.push(
-      { label: "CA total", value: fmt(stats.revenue_total, "CDF"), icon: DollarSign },
-      { label: "CA du mois", value: fmt(stats.revenue_month, "CDF"), icon: TrendingUp },
-      { label: "Solde système", value: fmt(stats.solde_total, "CDF"), icon: Wallet },
-      { label: "Commissions du mois", value: fmt(stats.commissions_month, "CDF"), icon: Receipt },
+      { label: "CA total",                value: fmt(stats.revenue_total, "CDF"),     icon: DollarSign },
+      { label: "CA du mois",              value: fmt(stats.revenue_month, "CDF"),     icon: TrendingUp },
+      { label: "Solde système",           value: fmt(stats.solde_total, "CDF"),       icon: Wallet },
+      { label: "Commissions totales",     value: fmt(stats.commissions_total, "CDF"), icon: Receipt },     // ←
     );
   } else if (role === 'manager') {
     items.push(
-      { label: "Mon solde", value: fmt(stats.solde, "CDF"), icon: Wallet },
-      { label: "Dépôts versés ce mois", value: fmt(stats.deposits_month, "CDF"), icon: DollarSign },
-      { label: "Commissions du mois", value: fmt(stats.commissions_month, "CDF"), icon: TrendingUp },
-      { label: "Mes agents", value: stats.agents_count, icon: Users },
+      { label: "Mon solde",               value: fmt(stats.solde, "CDF"),            icon: Wallet },
+      { label: "Dépôts versés ce mois",   value: fmt(stats.deposits_month, "CDF"),   icon: DollarSign },
+      { label: "Commissions totales",     value: fmt(stats.commissions_total, "CDF"), icon: TrendingUp },  // ←
+      { label: "Mes agents",              value: stats.agents_count,                  icon: Users },
     );
   } else if (role === 'agent') {
     items.push(
-      { label: "Mon solde", value: fmt(stats.solde, "CDF"), icon: Wallet },
-      { label: "Dépôts reçus ce mois", value: fmt(stats.deposits_month, "CDF"), icon: DollarSign },
-      { label: "Commissions du mois", value: fmt(stats.commissions_month, "CDF"), icon: TrendingUp },
-      { label: "Total collecté ce mois", value: fmt(stats.revenue_month, "CDF"), icon: Receipt },
+      { label: "Mon solde",               value: fmt(stats.solde, "CDF"),            icon: Wallet },
+      { label: "Dépôts reçus ce mois",    value: fmt(stats.deposits_month, "CDF"),   icon: DollarSign },
+      { label: "Commissions totales",     value: fmt(stats.commissions_total, "CDF"), icon: TrendingUp },  // ←
+      { label: "Total collecté ce mois",  value: fmt(stats.revenue_month, "CDF"),    icon: Receipt },
     );
   } else if (role === 'client') {
     items.push(

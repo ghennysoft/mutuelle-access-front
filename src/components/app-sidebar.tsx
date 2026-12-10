@@ -45,19 +45,13 @@ const agentItems = [
   { title: "Clients", url: "/clients", icon: Shield },
   { title: "Dépôts", url: "/deposits", icon: Banknote },
   { title: "Paiements", url: "/sales", icon: DollarSign },
-  // { title: "Packages", url: "/souscriptions", icon: Tags },
-  { title: "Agents", url: "/agents", icon: Users },
-  // { title: "Sinistres", url: "/claims", icon: AlertTriangle },
-  // { title: "Prospects", url: "/leads", icon: Phone },
-  // { title: "Agenda", url: "/schedule", icon: Calendar },
 ];
 
 const managerItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Clients", url: "/clients", icon: Shield },
+  { title: "Agents", url: "/agents", icon: Users },
   { title: "Paiements", url: "/sales", icon: DollarSign },
   // { title: "Packages", url: "/souscriptions", icon: Tags },
-  // { title: "Agents", url: "/agents", icon: Users },
   // { title: "Sinistres", url: "/claims", icon: AlertTriangle },
   // { title: "Prospects", url: "/leads", icon: Phone },
   // { title: "Agenda", url: "/schedule", icon: Calendar },
@@ -280,7 +274,7 @@ export function AppSidebar() {
               </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu className="space-y-1">
-                  {agentItems.map((item) => (
+                  {managerItems.map((item) => (
                     <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton asChild>
                         <NavLink 

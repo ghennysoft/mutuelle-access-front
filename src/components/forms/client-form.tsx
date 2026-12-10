@@ -151,24 +151,21 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
       });
       console.log({user: resp});
 
-      if(resp.status === 201) {
-        formData.append('client_id', client_id)
-        formData.append('created_by', user)
+      if (resp.status === 201) {
+        formData.append('client_id', client_id);
+        formData.append('created_by', user);
+        formData.append('user', resp.data.user.id); 
 
-        const resp2 = await api.post('clients/clients/', formData, { 
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
+        const resp2 = await api.post('clients/clients/', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
         });
-        console.log({client: resp2});
 
-        if(resp2.status === 201) {
-          const res = await api.post('subscriptions/subscriptions/', {
-            client: resp2?.data?.id, 
-            created_by : user, 
-            package: myPack?.id
-          }); 
-          console.log({subs: res});
+        if (resp2.status === 201) {
+          await api.post('subscriptions/subscriptions/', {
+            client: resp2.data.id,
+            created_by: user,
+            package: myPack?.id,
+          });
         }
       }
       

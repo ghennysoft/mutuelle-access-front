@@ -104,60 +104,55 @@ export function AgentForm({ initialData, isEdit = false, role }: AgentFormProps)
   const agent_id = 'AG-'+month+'-'+new Date().getFullYear().toString().slice(2)+'-'+Math.random().toString().slice(2,7);
 
   const onSubmit = async (data: AgentFormData) => {
-    setIsLoading(true)
-    try {// Créer un FormData pour envoyer les fichiers
-      const formData = new FormData()
-      
-      // Ajouter tous les champs
+    setIsLoading(true);
+    try {
+      const formData = new FormData();
       Object.keys(data).forEach(key => {
-        // Ajouter les fichiers s'ils existent
-        if (data[key]) {
-          formData.append(key, data[key])
-        }
-      })
+        if (data[key]) formData.append(key, data[key]);
+      });
 
       const userData = {
         first_name: formData.get('first_name'),
-        last_name: formData.get('last_name'),
-        email: formData.get('email'),
-        role: formData.get('role'),
-        password: formData.get('password'),
-        confirmPassword: formData.get('confirmPassword'), 
+        last_name:  formData.get('last_name'),
+        email:      formData.get('email'),
+        role:       formData.get('role'),
+        password:   formData.get('password'),
+        confirmPassword: formData.get('confirmPassword'),
+      };
+
+      if (userData.password !== userData.confirmPassword) {
+        toast.error("Les mots de passe ne correspondent pas.");
+        return;
       }
 
-      if(userData.password !== userData.confirmPassword){
-        return console.log("Les mots de passe ne sont pas les même");
-      }
+      const resp = await api.post('auth/register/', userData);
 
-      const resp = await api.post('auth/register/', userData, { 
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-      
-      if(resp.status === 201) {
-        formData.append('agent_id', agent_id)
-        formData.append('created_by', user)
-        formData.append('user', resp.data.user.id)
+      if (resp.status === 201) {
+        formData.append('agent_id', agent_id);
+        formData.append('created_by', user);
+        formData.append('user', resp.data.user.id);
 
-        const res = await api.post('agents/agents/', formData, { 
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
+        // 👇 Si c'est un manager qui crée, on le lie comme manager de l'agent
+        if (role === 'manager') {
+          try {
+            const myAgent = await api.get(`agents/agents/${user}/`);
+            formData.append('manager', myAgent.data.id);   // Agent.manager = agent(manager)
+          } catch {
+            toast.error("Impossible de récupérer votre profil manager.");
+            return;
+          }
+        }
+
+        await api.post('agents/agents/', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
         });
-        console.log(res.data);
       }
-      
-      toast.success("Agent créé avec succès!");
-      
-      if(role=='manager'){
-        navigate("/agents")
-      } else {
-        navigate("/managers")
-      }
+
+      toast.success("Agent créé avec succès !");
+      navigate(role === 'manager' ? "/agents" : "/managers");
     } catch (error) {
-      toast.error("Une erreur est survenu!");
-      console.log(error);
+      toast.error("Une erreur est survenue !");
+      console.error(error);
     } finally {
       setIsLoading(false);
     }

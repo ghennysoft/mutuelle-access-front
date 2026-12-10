@@ -23,7 +23,6 @@ export function DepositForm() {
     source: defaultDepositSource(role),
     method: "cash",
     note: "",
-    initiated_by: user.id,
   });
 
   // Charge les bénéficiaires possibles selon le rôle
@@ -50,6 +49,20 @@ export function DepositForm() {
     };
     load();
   }, [role, user.id]);
+
+  // useEffect(() => {
+  //   (async () => {
+  //     setLoadingList(true);
+  //     try {
+  //       const r = await api.get('payments/deposits/beneficiaries/');
+  //       setBeneficiaries(Array.isArray(r.data) ? r.data : (r.data?.results ?? []));
+  //     } catch {
+  //       toast.error("Impossible de charger les bénéficiaires.");
+  //     } finally {
+  //       setLoadingList(false);
+  //     }
+  //   })();
+  // }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
