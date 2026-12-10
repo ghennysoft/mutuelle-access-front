@@ -1,89 +1,67 @@
-import { StatsCards } from "@/components/dashboard/stats-cards";
-import { RevenueChart } from "@/components/dashboard/revenue-chart";
-import { PoliciesChart } from "@/components/dashboard/policies-chart";
-import { RecentActivities } from "@/components/dashboard/recent-activities";
-import { TrendingUp, Calendar } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import crmHero from "@/assets/crm-hero.jpg";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "@/lib/axios";
+import { HeroSection } from "@/components/dashboard/HeroSection";
+import { StatsCards } from "@/components/dashboard/StatsCards";
+import { RevenueChart } from "@/components/dashboard/RevenueChart";
+import { DistributionChart } from "@/components/dashboard/DistributionChart";
+import { RecentPaymentsTable } from "@/components/dashboard/RecentPaymentsTable";
+import { SkeletonDashboard } from "@/components/dashboard/SkeletonDashboard";
+import { ErrorState } from "@/components/dashboard/ErrorState";
 
 const Index = () => {
-  const user = JSON.parse(localStorage.getItem('user'))
-  const [profile, setProfile] = useState(user);
-  const [users, setUsers] = useState([]);
-  console.log(users);  
-  
-  useEffect(()=>{
-    const getUsers = async () => {
-      await api.get('auth/users/')
-      .then((res)=>{
-        setUsers(res?.data?.results)
-      })
-      .catch((err)=>{
-        console.log(err)
-      })
+  const [user] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "{}");
+    } catch {
+      return {};
     }
-    getUsers();
-  }, []);  
+  });
 
-  const [dashboard, setPaiements] = useState([]);
-  useEffect(()=>{
-    const getPaiements = async () => {
-      await api.get('core/')
-      .then((res)=>{
-        setPaiements(res?.data)
-      })
-      .catch((err)=>{
-        console.log(err)
-      })
+  const [dash, setDash] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data } = await api.get("/core/dashboard/");
+      setDash(data);
+    } catch (e) {
+      setError(
+        e?.response?.data?.detail ||
+          e?.message ||
+          "Impossible de charger le tableau de bord"
+      );
+    } finally {
+      setLoading(false);
     }
-    getPaiements();
-  }, []); 
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (loading) return <SkeletonDashboard />;
+  if (error) return <ErrorState message={error} onRetry={load} />;
+  if (!dash) return <ErrorState message="Aucune donnée reçue" onRetry={load} />;
 
   return (
     <div className="p-6 space-y-6 mx-auto">
       <h1 className="text-2xl font-bold mb-2">
-            Bonjour {user?.first_name} {user?.last_name}
-          </h1>
-      {/* Hero Section */}
-      {/* <div className="relative overflow-hidden rounded-2xl bg-gradient-primary p-8 text-primary-foreground shadow-glow">
-        <div 
-          className="absolute inset-0 opacity-20 bg-cover bg-center"
-          style={{ backgroundImage: `url(${crmHero})` }}
-        />
-        <div className="relative z-10">
-          <h1 className="text-3xl font-bold mb-2">
-            Tableau de bord MAS
-          </h1>
-          <p className="text-primary-foreground/80 mb-6 max-w-2xl">
-            Gérez efficacement vos clients, polices et sinistres avec notre plateforme intégrée. 
-            Suivez vos performances en temps réel et optimisez votre activité d'assurance.
-          </p>
-          <div className="flex gap-4">
-            <Button variant="secondary" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
-              <TrendingUp className="w-4 h-4 mr-2" />
-              Voir les rapports
-            </Button>
-            <Button variant="outline" className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10">
-              <Calendar className="w-4 h-4 mr-2" />
-              Planifier une réunion
-            </Button>
-          </div>
-        </div>
-      </div> */}
+        Bonjour {user?.first_name} {user?.last_name} ·{" "}
+        <span className="capitalize text-muted-foreground">{dash.role}</span>
+      </h1>
 
-      {/* Stats Cards */}
-      <StatsCards dashboard={dashboard} />
+      <HeroSection role={dash.role} data={dash} />
+      <StatsCards role={dash.role} data={dash} />
 
-      {/* Charts Grid */}
-      {/* <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <RevenueChart />
-        <PoliciesChart />
-      </div> */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <RevenueChart data={dash} />
+        <DistributionChart role={dash.role} data={dash} />
+      </div>
 
-      {/* Recent Activities */}
-      {/* <RecentActivities /> */}
+      <RecentPaymentsTable payments={dash.recent_payments} />
     </div>
   );
 };
