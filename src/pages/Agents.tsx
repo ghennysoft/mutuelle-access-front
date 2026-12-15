@@ -22,7 +22,6 @@ export default function Agents() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [agents, setAgents] = useState([]);
-  console.log(agents)
   
   useEffect(()=>{
     const getUsers = async () => {
@@ -37,7 +36,7 @@ export default function Agents() {
     getUsers();
   }, []);  
 
-  const filteredAgent = agents?.filter(user =>
+  const filteredAgent = agents?.filter(user => user?.user_details?.role === 'agent')?.filter(user =>
     user?.user_details?.role == 'agent' ||
     user?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
     user?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||

@@ -56,7 +56,8 @@ const getIcon = (iconName: string) => {
 
 export function AgentForm({ initialData, isEdit = false, role }: AgentFormProps) {
   const navigate = useNavigate()
-  const user = JSON.parse(localStorage.getItem('user'))?.id;
+  const user = JSON.parse(localStorage.getItem('user'));
+  console.log({user});
   
   const [isLoading, setIsLoading] = useState(false);
 
@@ -101,7 +102,7 @@ export function AgentForm({ initialData, isEdit = false, role }: AgentFormProps)
   };
 
   const month = new Date().getUTCMonth().toString().length < 2 ? '0'+(Number(new Date().getUTCMonth().toString())+1) : Number(new Date().getUTCMonth().toString())+1
-  const agent_id = 'AG-'+month+'-'+new Date().getFullYear().toString().slice(2)+'-'+Math.random().toString().slice(2,7);
+  const agent_id = 'AG-'+month+new Date().getFullYear().toString().slice(2)+'-'+Math.random().toString().slice(2,7);
 
   const onSubmit = async (data: AgentFormData) => {
     setIsLoading(true);
@@ -129,13 +130,14 @@ export function AgentForm({ initialData, isEdit = false, role }: AgentFormProps)
 
       if (resp.status === 201) {
         formData.append('agent_id', agent_id);
-        formData.append('created_by', user);
+        formData.append('created_by', user?.id);
         formData.append('user', resp.data.user.id);
 
         // 👇 Si c'est un manager qui crée, on le lie comme manager de l'agent
-        if (role === 'manager') {
+        if (user?.role === 'manager') {
           try {
-            const myAgent = await api.get(`agents/agents/${user}/`);
+            const myAgent = await api.get(`agents/${user?.id}/`);
+            console.log({myAgent})
             formData.append('manager', myAgent.data.id);   // Agent.manager = agent(manager)
           } catch {
             toast.error("Impossible de récupérer votre profil manager.");
@@ -149,7 +151,7 @@ export function AgentForm({ initialData, isEdit = false, role }: AgentFormProps)
       }
 
       toast.success("Agent créé avec succès !");
-      navigate(role === 'manager' ? "/agents" : "/managers");
+      navigate(role === 'manager' ? "/managers" : "/agents");
     } catch (error) {
       toast.error("Une erreur est survenue !");
       console.error(error);

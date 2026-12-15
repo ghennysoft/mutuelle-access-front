@@ -36,11 +36,12 @@ export default function Agents() {
     getUsers();
   }, []);  
 
-  const filteredAgent = agents?.filter(user =>
+  const filteredAgent = agents?.filter(user => user?.user_details?.role === 'manager')?.filter(user =>
     user?.first_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
     user?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
     user?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
+  console.log(filteredAgent)
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -82,9 +83,9 @@ export default function Agents() {
       {/* Leads Table */}
       <Card className="bg-gradient-secondary border-0 shadow-green">
         <CardHeader>
-          <CardTitle className="text-foreground">Liste des agents</CardTitle>
+          <CardTitle className="text-foreground">Liste des managers</CardTitle>
           <CardDescription className="text-muted-foreground">
-            {filteredAgent?.length} agent(s) trouvé(s)
+            {filteredAgent?.length} manager(s) trouvé(s)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -95,6 +96,7 @@ export default function Agents() {
                 <TableHead>Contact</TableHead>
                 <TableHead>Code</TableHead>
                 {/* <TableHead>Genre</TableHead> */}
+                <TableHead>Type</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -134,6 +136,9 @@ export default function Agents() {
                   </TableCell> */}
                   <TableCell className="text-muted-foreground">
                     {agent?.agent_id}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {agent?.user_details?.role}
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">

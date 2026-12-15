@@ -35,16 +35,17 @@ export function DepositForm() {
           setBeneficiaries(r.data?.results ?? r.data ?? []);
           setLoadingList(false);
         } else if (role === 'manager') {
-          const r = await api.get('agents/agents/');
+          const r = await api.get('agents/agents/?role=agent');
           const list = r.data?.results ?? r.data ?? [];
-          // Le manager peut créditer lui-même (external) ou ses agents (transfer)
-          setBeneficiaries(list);
+          const removeCurrent = list?.filter(agent => agent?.user !== user?.id);
+          setBeneficiaries(removeCurrent);
           setLoadingList(false);
-        } else if (role === 'agent') {
-          const r = await api.get(`agents/agents/${user.id}/`);
-          setBeneficiaries([r.data]);   // soi-même uniquement
-          setLoadingList(false);
-        }
+        } 
+        // else if (role === 'agent') {
+        //   const r = await api.get(`agents/agents/${user.id}/`);
+        //   setBeneficiaries([r.data]);   // soi-même uniquement
+        //   setLoadingList(false);
+        // }
       } catch { /* ignore */ }
     };
     load();
