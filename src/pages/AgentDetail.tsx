@@ -1,283 +1,127 @@
-import { useParams, useNavigate, Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Edit, Phone, Mail, MapPin, Calendar, User, Shield, GemIcon, IdCard } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { ArrowLeft, Wallet, TrendingUp, ArrowDownRight } from "lucide-react";
 import api from "@/lib/axios";
-import { DepotForm } from "@/components/forms/depot-form";
-
+import { fmt, fmtDate } from "@/lib/utils";
+import { getRole } from "@/lib/permissions";
 
 export default function AgentDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [openForm, setOpenForm] = useState(false);
+  const role = getRole();
 
   const [agent, setAgent] = useState(null);
-  useEffect(()=>{
-    const getAgent = async () => {
-      try {
-        await api.get(`agents/agents/${id}`)
-        .then((res)=>{
-          setAgent(res?.data)
-        })
-        .catch((err)=>{
-          console.log(err)
-        })
-      } catch (error) {
-        console.log(error)
-      }
-    }
-    getAgent();
-  }, [id]); 
+  const [deposits, setDeposits] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const [payments, setPayments] = useState(null);
-  useEffect(()=>{
-    if(agent){
-      const getPayments = async () => {
-        try {
-          await api.get(`payments/${agent?.user_details?.id}/`)
-          .then((res)=>{
-            setPayments(res?.data)
-          })
-          .catch((err)=>{
-            console.log(err)
-          })
-        } catch (error) {
-          console.log(error)
-        }
-      }
-      getPayments();
-    }
-  }, [agent, agent?.user_details?.id]);
+  useEffect(() => {
+    if (!id) return;
+    setLoading(true);
+    Promise.all([
+      api.get(`agents/agents/${id}/`),
+      api.get(`payments/deposits/?beneficiary=${id}`),
+    ])
+      .then(([a, d]) => {
+        setAgent(a.data);
+        const list = d.data?.results ?? d.data ?? [];
+        setDeposits(Array.isArray(list) ? list : []);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [id]);
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "Actif": return "bg-primary/10 text-primary border-primary/20";
-      case "Inactif": return "bg-red-100 text-red-800 border-red-200";
-      case "Suspendu": return "bg-amber-100 text-amber-800 border-amber-200";
-      default: return "bg-muted text-muted-foreground";
-    }
-  };
+  if (loading) return <div className="p-6">Chargement…</div>;
+  if (!agent) return <div className="p-6">Agent introuvable.</div>;
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => navigate("/agents")}
-            className="border-primary/20 hover:bg-primary/5"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Retour
-          </Button>
-          <div>
-            <h1 className="text-3xl font-bold text-foreground">
-              {agent?.first_name} {agent?.last_name}
-            </h1>
-            <p className="text-muted-foreground">agent ID: {agent?.agent_id}</p>
-            <Badge variant="outline" className="bg-blue-400 text-white">
-              Solde disponible : {agent?.solde ? agent?.solde+' Fc' : 0+' Fc' }
-            </Badge>
+    <div className="p-6 space-y-6 max-w-5xl mx-auto">
+      <Button variant="ghost" onClick={() => navigate(-1)}>
+        <ArrowLeft className="w-4 h-4 mr-2" /> Retour
+      </Button>
+
+      {/* Fiche agent */}
+      <Card className="bg-gradient-secondary border-0 shadow-green">
+        <CardContent className="p-6 flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-gradient-primary flex items-center justify-center text-primary-foreground text-xl font-bold">
+            {(agent.first_name?.[0] ?? "") + (agent.last_name?.[0] ?? "")}
           </div>
-        </div>
-        {/* <Button 
-          onClick={() => setOpenForm(!openForm)}
-          className="bg-gradient-primary shadow-green hover:shadow-glow"
-        >
-          <Edit className="w-4 h-4 mr-2" />
-          Depôt
-        </Button> */}
-        <Link 
-          to="/deposits/add"
-          className="bg-gradient-primary shadow-green hover:shadow-glow"
-        >
-          <Edit className="w-4 h-4 mr-2" />
-          Depôt
-        </Link>
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold">{agent.first_name} {agent.last_name}</h1>
+            <p className="text-muted-foreground text-sm">
+              ID : <span className="font-mono">{agent.agent_id}</span> · {agent.email}
+            </p>
+            <p className="text-muted-foreground text-sm">{agent.phone_number}</p>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Finances */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card className="bg-gradient-secondary border-0 shadow-green">
+          <CardContent className="p-6 flex items-center gap-3">
+            <Wallet className="w-8 h-8 text-primary" />
+            <div>
+              <p className="text-xs text-muted-foreground">Solde (dépôts)</p>
+              <p className="text-2xl font-bold">{fmt(agent.solde, "CDF")}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-gradient-secondary border-0 shadow-green">
+          <CardContent className="p-6 flex items-center gap-3">
+            <TrendingUp className="w-8 h-8 text-green-600" />
+            <div>
+              <p className="text-xs text-muted-foreground">Commissions cumulées</p>
+              <p className="text-2xl font-bold text-green-600">
+                {fmt(agent.commission_solde, "CDF")}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Informations principales */}
-        <div className="lg:col-span-1 space-y-6">
-          <Card className="bg-gradient-secondary border-0 shadow-green">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <User className="w-5 h-5 text-primary" />
-                <span>Informations personnelles</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex gap-5">
-                <div>
-                  <img src={agent?.profile_picture} alt="profile picture" width={100} className="" />
-                </div>
-                <div className="flex-1 space-y-2">
-                  <div className="flex items-center space-x-3">
-                    <Mail className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm">{agent?.email}</span>
-                  </div>
-                  <div className="flex items-center space-x-3">
-                    <GemIcon className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm">{agent?.gender==='F'?'Femme':'Homme'}</span>
-                  </div>
-                  <div className="flex items-center space-x-3">
-                    <Phone className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm">{agent?.phone_number}</span>
-                  </div>
-                  <div className="flex items-start space-x-3">
-                    <MapPin className="w-4 h-4 text-muted-foreground mt-1" />
-                    <span className="text-sm">{agent?.address}</span>
-                  </div>
-                  <div className="flex items-center space-x-3">
-                    <Calendar className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm">
-                      Né le {new Date(agent?.date_of_birth).toLocaleDateString('fr-FR')}
-                    </span>
-                  </div>
-                  <div>
-                    <div className="flex items-center space-x-3 mb-3">
-                      <IdCard className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-sm">
-                        {agent?.identity_card_type === 'electeur' && "Carte d'électeur"}
-                        {agent?.identity_card_type === 'passport' && "Passport"}
-                        {agent?.identity_card_type === 'permis' && "Permis de conduire"}
-                      </span>
-                    </div>
-                    <img src={agent?.identity_card} alt={agent?.identity_card_type} width={200} />
-                  </div>
-                  <div className="pt-2">
-                    <Badge variant="outline" className={getStatusColor(agent?.statut)}>
-                      {agent?.statut}
-                    </Badge>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-secondary border-0 shadow-green">
-            <CardHeader>
-              <CardTitle>Notes</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center space-x-3">
-                <span className="text-sm">Contact d'urgence : </span>
-                <span className="text-sm"><b>{agent?.emergency_contact}</b></span>
-              </div>
-              <div className="flex items-start space-x-3">
-                <span className="text-sm">Numéro de téléphone : </span>
-                <span className="text-sm"><b>{agent?.emergency_phone_number}</b></span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <span className="text-sm">Type de relation : </span>
-                <span className="text-sm"><b>{agent?.emergency_relation}</b></span>
-              </div>
-              <div className="pt-2">
-                <Badge variant="outline" className={getStatusColor(agent?.statut)}>
-                  {agent?.statut}
-                </Badge>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Polices et sinistres */}
-        <div className="lg:col-span-1 space-y-6">
-          {/* Polices */}
-          <Card className="bg-gradient-secondary border-0 shadow-green">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Shield className="w-5 h-5 text-primary" />
-                <span>Historique de paiements</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Référence</TableHead>
-                    <TableHead>Méthode</TableHead>
-                    <TableHead>Montant</TableHead>
-                    <TableHead>Date</TableHead>
-                    {/* <TableHead>Statut</TableHead> */}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {payments?.map((payment) => (
-                    <TableRow key={payment.id}>
-                      <TableCell className="font-medium">{payment.reference}</TableCell>
-                      <TableCell>{payment.method}</TableCell>
-                      <TableCell>{payment.amount} Fc</TableCell>
-                      <TableCell className="text-sm">
-                        Le {new Date(payment.created_at).toLocaleDateString('fr-FR')}
-                      </TableCell>
-                      {/* <TableCell>
-                        <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-                          {payment.statut}
-                        </Badge>
-                      </TableCell> */}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-
-          {/* Sinistres */}
-          {/* <Card className="bg-gradient-secondary border-0 shadow-green">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <FileText className="w-5 h-5 text-primary" />
-                <span>Sinistres</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Numéro</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Montant</TableHead>
-                    <TableHead>Statut</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {agentClaims.map((claim) => (
-                    <TableRow key={claim.numero}>
-                      <TableCell className="font-medium">{claim.numero}</TableCell>
-                      <TableCell>{claim.type}</TableCell>
-                      <TableCell>{new Date(claim.date).toLocaleDateString('fr-FR')}</TableCell>
-                      <TableCell>{claim.montant}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-200">
-                          {claim.statut}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card> */}
-        </div>
-      </div>
-
-      {openForm && <div className="fixed left-0 top-0 w-full h-screen flex justify-center items-center z-30" style={{backgroundColor: "rgba(0,0,0,0.5)"}}>
-        <DepotForm agent={agent} closeForm={()=>setOpenForm(!openForm)} />
-      </div>}
+      {/* Historique dépôts */}
+      <Card className="bg-gradient-secondary border-0 shadow-green">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <ArrowDownRight className="w-5 h-5" /> Historique des dépôts
+          </CardTitle>
+          <CardDescription>{deposits.length} dépôt(s) reçu(s)</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {deposits.length === 0 ? (
+            <p className="text-muted-foreground text-sm">Aucun dépôt enregistré.</p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-muted-foreground border-b">
+                  <th className="py-2 pr-3">Référence</th>
+                  <th className="py-2 pr-3">Source</th>
+                  <th className="py-2 pr-3">Montant</th>
+                  <th className="py-2 pr-3">Nouveau solde</th>
+                  <th className="py-2 pr-3">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {deposits.map(d => (
+                  <tr key={d.id} className="border-b last:border-0">
+                    <td className="py-2 pr-3 font-mono text-xs">{d.reference}</td>
+                    <td className="py-2 pr-3">
+                      {d.source === 'admin_to_manager'
+                        ? `Admin → ${d.initiated_by_details?.email ?? '—'}`
+                        : `Manager → ${d.initiated_by_details?.email ?? '—'}`}
+                    </td>
+                    <td className="py-2 pr-3 font-bold text-primary">{fmt(d.amount, "CDF")}</td>
+                    <td className="py-2 pr-3">{fmt(d.new_solde, "CDF")}</td>
+                    <td className="py-2 pr-3 text-muted-foreground">{fmtDate(d.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -302,7 +302,7 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
                   )}
                 />
 
-                <FormField
+                {/* <FormField
                   control={form.control}
                   name="gender"
                   render={({ field }) => (
@@ -322,7 +322,7 @@ export default function ClientForm({ initialData, isEdit = false }: ClientFormPr
                       <FormMessage />
                     </FormItem>
                   )}
-                />
+                /> */}
 
                 <FormField
                   control={form.control}

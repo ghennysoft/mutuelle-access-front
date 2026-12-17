@@ -12,6 +12,7 @@ import {
   Calendar,
   Building,
   Activity,
+  History,
   Tags
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -34,6 +35,7 @@ const mainItems = [
   { title: "Clients", url: "/clients", icon: Shield },
   { title: "Dépôts", url: "/deposits", icon: Banknote },
   { title: "Paiements", url: "/sales", icon: DollarSign },
+  { title: "Historique", url: "/history", icon: History },
   { title: "Utilisateurs", url: "/users", icon: Users },
   // { title: "Sinistres", url: "/claims", icon: AlertTriangle },
   // { title: "Prospects", url: "/leads", icon: Phone },
@@ -45,12 +47,14 @@ const agentItems = [
   { title: "Clients", url: "/clients", icon: Shield },
   { title: "Dépôts", url: "/deposits", icon: Banknote },
   { title: "Paiements", url: "/sales", icon: DollarSign },
+  { title: "Historique", url: "/history", icon: History },
 ];
 
 const managerItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Agents", url: "/agents", icon: Users },
   { title: "Paiements", url: "/sales", icon: DollarSign },
+  { title: "Historique", url: "/history", icon: History },
   // { title: "Packages", url: "/souscriptions", icon: Tags },
   // { title: "Sinistres", url: "/claims", icon: AlertTriangle },
   // { title: "Prospects", url: "/leads", icon: Phone },
@@ -73,10 +77,14 @@ const systemItems = [
 ];
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const location = useLocation();
   const currentPath = location.pathname;
   const collapsed = state === "collapsed";
+
+  const handleNavClick = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   const userRole = JSON.parse(localStorage.getItem('user'))?.role;
 
@@ -124,6 +132,7 @@ export function AppSidebar() {
                         <NavLink 
                           to={item.url} 
                           end={item.url === "/"}
+                          onClick={handleNavClick} 
                           className={`${getNavCls(item.url)} flex items-center p-3 rounded-lg`}
                         >
                           <item.icon className="w-5 h-5 shrink-0" />

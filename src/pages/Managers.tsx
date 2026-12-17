@@ -41,7 +41,6 @@ export default function Agents() {
     user?.last_name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
     user?.email?.toLowerCase()?.includes(searchTerm?.toLowerCase())
   );
-  console.log(filteredAgent)
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">

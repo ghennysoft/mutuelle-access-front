@@ -7,6 +7,7 @@ import { DistributionChart } from "@/components/dashboard/DistributionChart";
 import { RecentPaymentsTable } from "@/components/dashboard/RecentPaymentsTable";
 import { SkeletonDashboard } from "@/components/dashboard/SkeletonDashboard";
 import { ErrorState } from "@/components/dashboard/ErrorState";
+import { PackagesSection } from "@/components/dashboard/PackagesSection";
 
 const Index = () => {
   const [user] = useState(() => {
@@ -55,6 +56,9 @@ const Index = () => {
 
       <HeroSection role={dash.role} data={dash} />
       <StatsCards role={dash.role} data={dash} />
+      {['admin', 'staff'].includes(dash.role) && (
+        <PackagesSection packages={dash.packages ?? []} />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <RevenueChart data={dash} />

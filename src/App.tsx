@@ -37,6 +37,7 @@ import SaleAdd from "./pages/SaleAdd";
 import SaleEdit from "./pages/SaleEdit";
 import Deposits from "./pages/Deposits";
 import { DepositForm } from "./components/forms/deposit-form";
+import History from "./pages/History";
 
 import Invoice from "./pages/Invoice";
 import Schedule from "./pages/Schedule";
@@ -127,6 +128,8 @@ const App = () => (
                   <Route path="/sales/:id/edit" element={<SaleEdit />} />
                   <Route path="/deposits" element={<Deposits />} />
                   <Route path="/deposits/add" element={<DepositForm />} />
+
+                  <Route path="/history" element={<History />} />
 
                   <Route path="/invoice/:id" element={<Invoice />} />
                   <Route path="/schedule" element={<Schedule />} />

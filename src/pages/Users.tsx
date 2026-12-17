@@ -30,7 +30,6 @@ export default function Users() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [users, setUsers] = useState([]);
-  console.log(users);
   useEffect(()=>{
     const getUsers = async () => {
       await api.get('auth/users/')

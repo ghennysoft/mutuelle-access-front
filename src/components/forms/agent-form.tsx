@@ -57,7 +57,6 @@ const getIcon = (iconName: string) => {
 export function AgentForm({ initialData, isEdit = false, role }: AgentFormProps) {
   const navigate = useNavigate()
   const user = JSON.parse(localStorage.getItem('user'));
-  console.log({user});
   
   const [isLoading, setIsLoading] = useState(false);
 
